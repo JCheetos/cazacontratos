@@ -1,0 +1,10 @@
+# Corre cazacontratos.service todos los días a las 3:00 a. m. (hora del servidor).
+[Unit]
+Description=Cazacontratos todos los días a las 3:00 a. m.
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

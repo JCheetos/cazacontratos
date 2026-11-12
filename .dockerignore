@@ -1,0 +1,10 @@
+.git
+sitio
+anterior
+salida
+buscador/*.json
+buscador/pub
+actualizar/cache
+actualizar/tmp_*
+actualizar/logs
+__pycache__

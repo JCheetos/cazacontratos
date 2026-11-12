@@ -1,0 +1,18 @@
+# Servicio de systemd para la actualización diaria (va con cazacontratos.timer).
+# Copiar ambos archivos a /etc/systemd/system/, ajustar las rutas y el usuario, y activar:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now cazacontratos.timer
+# Ver la última corrida:  journalctl -u cazacontratos --since today
+[Unit]
+Description=Actualización diaria de Cazacontratos (datos abiertos del SECOP)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=cazacontratos
+WorkingDirectory=/opt/cazacontratos
+Environment=TZ=America/Bogota PYTHONUNBUFFERED=1 PYTHONIOENCODING=utf-8
+# Clave gratuita de datos.gov.co (opcional, evita que limiten las consultas):
+# Environment=SOCRATA_APP_TOKEN=xxxxxxxx
+ExecStart=/usr/bin/python3 py/correr.py --publicar-en /var/www/cazacontratos
+TimeoutStartSec=5h

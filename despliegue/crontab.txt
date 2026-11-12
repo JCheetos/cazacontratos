@@ -1,0 +1,4 @@
+# Alternativa a systemd: una línea de crontab (crontab -e) para el usuario que corre la actualización.
+# Todos los días a las 3:00 a. m. hora de Colombia; la bitácora queda en actualizar/logs/.
+CRON_TZ=America/Bogota
+0 3 * * * cd /opt/cazacontratos && TZ=America/Bogota /usr/bin/python3 py/correr.py --publicar-en /var/www/cazacontratos >> actualizar/logs/cron.log 2>&1

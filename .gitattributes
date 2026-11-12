@@ -1,0 +1,10 @@
+# Código y textos con saltos de línea de Unix: el flujo corre en Linux.
+*.py   text eol=lf
+*.yml  text eol=lf
+*.md   text eol=lf
+# Datos: se guardan tal cual, sin convertir saltos de línea.
+*.csv  -text
+*.json -text
+*.html -text
+*.css  -text
+*.js   -text

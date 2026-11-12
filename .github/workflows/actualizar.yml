@@ -1,0 +1,148 @@
+# Actualización diaria de Cazacontratos.
+# Corre todos los días en una máquina Linux de GitHub, descarga los datos abiertos del SECOP,
+# rehace el tablero, lo revisa y, si todo cuadra, lo publica en GitHub Pages.
+# Si algo falla o no cuadra, no publica (queda la versión de ayer) y abre un aviso (issue) en el repositorio.
+name: Actualizar Cazacontratos
+
+on:
+  schedule:
+    - cron: '0 8 * * *'        # 3:00 a. m. en Colombia (UTC-5)
+  workflow_dispatch:
+    inputs:
+      forzar:
+        description: 'Publicar aunque los controles avisen (solo después de revisar las alertas)'
+        type: boolean
+        default: false
+      sin_buscador:
+        description: 'No rehacer el índice del buscador (para probar más rápido; se publica el índice de ayer)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: actualizar-cazacontratos
+  cancel-in-progress: false
+
+env:
+  # Dirección pública del sitio (sin / al final). Si se usa un dominio propio, definir la variable SITIO_URL
+  # en Settings > Secrets and variables > Actions > Variables.
+  SITIO_URL: ${{ vars.SITIO_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
+  TZ: America/Bogota           # las fechas del tablero son las de Colombia
+  PYTHONUNBUFFERED: '1'
+  PYTHONIOENCODING: utf-8
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Traer la versión publicada (para comparar)
+        run: |
+          mkdir -p anterior buscador/pub/buscador
+          for f in datos.json buscador/indice.json; do
+            if curl -sfL --max-time 120 "$SITIO_URL/$f" -o "anterior/$(basename "$f")"; then echo "ok $f"
+            else echo "sin $f (primera publicación o sitio caído)"; rm -f "anterior/$(basename "$f")"; fi
+          done
+          if [ "${{ inputs.sin_buscador }}" = "true" ]; then
+            cp anterior/indice.json buscador/pub/buscador/indice.json
+            python - <<'EOF'
+          import json, os, urllib.request
+          url = os.environ['SITIO_URL']
+          m = json.load(open('buscador/pub/buscador/indice.json', encoding='utf-8'))
+          nombres = [f'c_{k}.json' for k in m['por_archivo']] + [f'prov_{i}.json' for i in range(1, m.get('prov_partes', 0) + 1)]
+          for n in nombres:
+              urllib.request.urlretrieve(f'{url}/buscador/{n}', f'buscador/pub/buscador/{n}')
+          print(f'{len(nombres)} archivos del buscador publicado')
+          EOF
+          fi
+
+      - name: Descargar y construir
+        env:
+          # clave gratuita de datos.gov.co (opcional): Settings > Secrets and variables > Actions > Secrets
+          SOCRATA_APP_TOKEN: ${{ secrets.SOCRATA_APP_TOKEN }}
+        run: python py/correr.py ${{ inputs.sin_buscador == true && '--sin-buscador' || '' }}
+
+      - name: Controles antes de publicar
+        env:
+          SECOP_FORZAR: ${{ inputs.forzar }}
+        run: python py/publicar.py verificar
+
+      - name: Guardar el sitio
+        uses: actions/upload-artifact@v4
+        with:
+          name: sitio
+          path: sitio/
+          include-hidden-files: true
+          retention-days: 3
+
+      - name: Guardar registros
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: registros
+          path: |
+            actualizar/logs/
+            actualizar/resumen.txt
+            actualizar/estado.json
+            salida/
+          retention-days: 30
+
+  publicar:
+    needs: actualizar
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sitio
+          path: sitio
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sitio
+      - id: despliegue
+        uses: actions/deploy-pages@v4
+
+  avisar:
+    needs: [actualizar, publicar]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: registros
+          path: registros
+      - name: Abrir un aviso en el repositorio
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CORRIDA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          hoy=$(TZ=America/Bogota date +%Y-%m-%d)
+          {
+            echo "La actualización del $hoy no se publicó. El sitio sigue mostrando la versión anterior."
+            echo
+            if [ -f registros/salida/verificacion.md ]; then cat registros/salida/verificacion.md
+            else echo "Falló antes de los controles (descarga o construcción). Revisar el registro de la corrida."; fi
+            echo
+            echo "Corrida: $CORRIDA"
+            echo
+            echo "Si las alertas ya se revisaron y los datos están bien, correr el flujo a mano con la opción «forzar»."
+          } > aviso.md
+          gh label create actualizacion --color B60205 --description "Fallas de la actualización diaria" 2>/dev/null || true
+          gh issue create --title "Cazacontratos no se actualizó el $hoy" --body-file aviso.md --label actualizacion

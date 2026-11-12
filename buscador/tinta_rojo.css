@@ -1,0 +1,161 @@
+/* ---------- paleta de El Espectador (sobrescribe los tokens de arriba): rojo y negro. SECOP II en rojo #E00000, SECOP I en negro #141414 ---------- */
+:root{
+  --bg:#ffffff; --surface:#ffffff; --surface-2:#fff2f2;
+  --ink:#141414; --ink-2:#141414; --ink-3:#141414;
+  --line:#e0e0e0; --line-2:#cfcfcf;
+  --accent:#e00000; --accent-soft:#ffecec;
+  --s1:#e00000; --s2:#141414; --s3:#fc7b7b; --s4:#5c0000; --s5:#b90000; --s6:#e7a621;
+  --band:#fff2f2;
+}
+/* el tablero siempre se ve en fondo blanco, también si el lector tiene el modo oscuro */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#ffffff; --surface:#ffffff; --surface-2:#fff2f2;
+    --ink:#141414; --ink-2:#141414; --ink-3:#141414;
+    --line:#e0e0e0; --line-2:#cfcfcf;
+    --accent:#e00000; --accent-soft:#ffecec;
+    --s1:#e00000; --s2:#141414; --s3:#fc7b7b; --s4:#5c0000; --s5:#b90000; --s6:#e7a621;
+    --band:#fff2f2; color-scheme:light;  }
+}
+:root[data-theme="dark"]{
+    --bg:#ffffff; --surface:#ffffff; --surface-2:#fff2f2;
+    --ink:#141414; --ink-2:#141414; --ink-3:#141414;
+    --line:#e0e0e0; --line-2:#cfcfcf;
+    --accent:#e00000; --accent-soft:#ffecec;
+    --s1:#e00000; --s2:#141414; --s3:#fc7b7b; --s4:#5c0000; --s5:#b90000; --s6:#e7a621;
+    --band:#fff2f2; color-scheme:light;}
+:root{color-scheme:light;}
+
+/* ---------- botones: estilo editorial ---------- */
+/* selectores de vista y filtros: pestañas subrayadas en vez de cajas */
+.seg{border:0; border-radius:0; background:none; overflow:visible; gap:2px; border-bottom:1px solid var(--line-2);}
+.seg button{border:0; border-right:0; border-radius:0; background:none; color:var(--ink-2); font-weight:500;
+  padding:8px 10px 7px; border-bottom:2px solid transparent; margin-bottom:-1px; transition:color .15s, border-color .15s;}
+.seg button:last-child{border-right:0;}
+.seg button:hover{color:var(--ink); border-bottom-color:var(--line-2);}
+.seg button[aria-pressed="true"]{background:none; color:var(--ink); font-weight:600; border-bottom-color:var(--accent);}
+/* listas desplegables y cajas de texto */
+select,input[type=search]{border-radius:2px; border-color:var(--line-2);}
+select:hover,input[type=search]:hover{border-color:var(--ink-3);}
+/* enlaces de acción */
+.reset{color:var(--accent); font-weight:600; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px;}
+.reset:hover{color:var(--ink);}
+/* paginación: números sobrios y la página actual en tinta */
+.pager button{border-radius:2px; border:1px solid transparent; background:none; color:var(--ink-2);}
+.pager button:hover:not(:disabled){border-color:var(--line-2); color:var(--ink);}
+.pager button[aria-current="page"]{background:var(--ink); border-color:var(--ink); color:var(--bg);}
+/* botones del buscador */
+.bbtn{background:var(--accent); border-radius:2px; text-transform:uppercase; letter-spacing:.08em; font-size:12.5px; font-weight:700; padding:0 22px;}
+.bbtn:hover{filter:none; background:var(--ink); color:var(--bg);}
+.bsug button{background:none; border:1px solid var(--line-2); color:var(--ink); border-radius:2px; padding:4px 10px;}
+.bsug button:hover{border-color:var(--accent); color:var(--accent);}
+@media (prefers-reduced-motion: reduce){ .seg button{transition:none;} }
+
+/* espacio para el cabezote del periódico: 48 px libres arriba, y la barra de filtros se pega debajo de él */
+:root{--cabezote:48px;}
+body{padding-top:var(--cabezote);}
+.filters{top:calc(var(--cabezote) + env(safe-area-inset-top,0px));}
+/* ---------- encabezado: antetítulo, título, entrada, cómo usarlo y fecha ---------- */
+header.top{padding-block:24px 20px; border-bottom:2px solid var(--ink);}
+header.top .kicker{font-family:var(--mono); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--accent); margin:0 0 10px;}
+header.top h1{font-size:clamp(28px,4.6vw,44px); line-height:1.08; margin:0 0 14px; max-width:none; text-wrap:balance;}
+header.top .sub{font-family:var(--sans); font-size:clamp(17px,1.9vw,20px); line-height:1.45; color:var(--ink); max-width:60ch; margin:0 0 10px;}
+header.top .uso{font-size:15px; line-height:1.55; color:var(--ink-2); max-width:66ch; margin:0;}
+header.top .asof{margin:16px 0 0; padding-top:10px; border-top:1px solid var(--line); line-height:1.6;}
+@media (max-width: 600px){
+  header.top{padding-block:18px 16px;}
+  header.top h1{font-size:28px; max-width:none;}
+  header.top .sub{font-size:16.5px;}
+  header.top .uso{font-size:14.5px;}
+  header.top .asof{font-size:12px;}
+}
+/* pantallas anchas: la entrada a la izquierda y el «cómo usarlo» a la derecha, para llenar el ancho sin líneas larguísimas */
+@media (min-width: 901px){
+  header.top{display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); column-gap:40px; align-items:start;}
+  header.top .kicker, header.top h1, header.top .asof{grid-column:1 / -1;}
+  header.top h1{font-size:clamp(36px,3.6vw,46px); margin-bottom:18px;}
+  header.top .sub{grid-column:1; margin:0; max-width:none; font-size:20px;}
+  header.top .uso{grid-column:2; margin:0; max-width:none; padding-left:20px; border-left:2px solid var(--accent); font-size:15px; align-self:stretch;}
+  header.top .asof{margin-top:22px;}
+}
+/* sin entradilla: el párrafo de uso ocupa el ancho del encabezado */
+@media (min-width: 901px){ header.top .uso{grid-column:1 / -1; max-width:86ch;} }
+/* «Qué puedes hacer aquí»: seis entradas que llevan a cada sección */
+header.top .uso{max-width:none;}
+@media (min-width: 901px){ header.top .uso{max-width:none;} }
+.uso-tit{font-family:var(--serif); font-size:19px; font-weight:600; color:var(--ink); margin:0 0 10px;}
+.uso-lista{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px 24px;}
+.uso-ir{display:block; width:100%; min-height:44px; text-align:left; font:inherit; color:var(--ink); background:none; border:0; border-left:2px solid var(--accent); padding:4px 0 4px 12px; cursor:pointer;}
+.uso-ir .uso-t{display:block; font-weight:600; font-size:15px; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; text-decoration-color:var(--line-2);}
+.uso-ir .uso-d{display:block; font-size:13.5px; line-height:1.4;}
+.uso-ir:hover .uso-t{color:var(--accent); text-decoration-color:var(--accent);}
+.uso-ir:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+.uso-pie{font-size:13px; margin:12px 0 0;}
+.panel{scroll-margin-top:calc(var(--cabezote, 0px) + 8px);}
+@media (max-width: 900px){ .uso-lista{grid-template-columns:repeat(2,minmax(0,1fr));} }
+/* celular: dos columnas y solo el título, para que el buscador quede a la vista */
+@media (max-width: 600px){ .uso-lista{gap:8px 14px;} .uso-ir .uso-d{display:none;} .uso-ir .uso-t{font-size:14px;} .uso-pie{display:none;} .uso-tit{font-size:17px; margin-bottom:8px;} }
+
+
+
+/* ---------- créditos al final ---------- */
+.creditos{margin-top:48px; padding:22px 0 8px; border-top:2px solid var(--ink); display:grid; grid-template-columns:minmax(0,1fr); gap:10px;}
+.creditos .cr-kicker{font-family:var(--mono); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--accent); margin:0;}
+.creditos .cr-texto{font-family:var(--serif); font-size:clamp(18px,2vw,22px); line-height:1.45; color:var(--ink); max-width:46ch; margin:0; text-wrap:pretty;}
+.creditos .cr-texto strong{font-weight:600; color:var(--accent);}
+.creditos .cr-autor{color:inherit; text-decoration:none;}
+.creditos .cr-autor:hover, .creditos .cr-autor:focus-visible{text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px;}
+.creditos .cr-firma{font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-3); margin:6px 0 0; padding-top:10px; border-top:1px solid var(--line);}
+@media (min-width: 901px){
+  .creditos{grid-template-columns:minmax(0,3fr) minmax(0,9fr); column-gap:40px; align-items:start;}
+  .creditos .cr-kicker{padding-top:6px;}
+  .creditos .cr-texto, .creditos .cr-firma{grid-column:2;}
+}
+
+/* ---------- logo Cazacontratos como cabezote ---------- */
+header.top h1.logo{display:flex; align-items:center; gap:.22em; margin:0 0 20px; font-weight:600; letter-spacing:-.025em; line-height:1;}
+header.top h1.logo .logo-icono{width:1.12em; height:1.12em; flex:none;}
+header.top h1.logo .logo-caza{color:var(--accent);}
+header.top .lema{grid-column:1 / -1; font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:.1em; color:var(--ink-2); margin:0 0 18px; padding-bottom:16px; border-bottom:1px solid var(--line);}
+@media (min-width: 901px){ header.top h1.logo{font-size:clamp(44px,4.6vw,58px);} }
+@media (max-width: 600px){ header.top h1.logo{font-size:36px;} header.top .lema{font-size:12px;} }
+header.top h1.logo .beta{align-self:flex-start; margin-top:.25em; font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); border:1.5px solid var(--accent); border-radius:2px; padding:3px 6px 2px; line-height:1;}
+
+/* ---------- buscador de una entidad en «Contratos por año» ---------- */
+.aent{margin:0 0 14px; padding:12px 14px; border-left:2px solid var(--accent); background:var(--surface, #fff);}
+.aent label{display:block; font-family:var(--mono); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--ink-2); margin:0 0 6px;}
+.aent-fila{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+.aent-fila input{flex:1 1 280px; max-width:460px; min-width:0;}
+.aent-ayuda{font-size:13px; color:var(--ink-3); margin:6px 0 0; max-width:70ch;}
+#aNoteE{font-weight:500; color:var(--ink);}
+
+/* ---------- departamentos: «Tu departamento» y ficha ---------- */
+.subfiltros .dmio select{min-width:190px;}
+.dpista{font-size:13px; color:var(--ink-3); margin:-4px 0 12px;}
+.dficha{border-left:3px solid var(--accent); padding:16px 18px; margin-bottom:14px;}
+.dficha .df-cab{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap;}
+.dficha .df-tit{font-family:var(--serif); font-size:24px; font-weight:600; margin:0;}
+.dficha .df-res{font-size:14px; color:var(--ink-2); margin:6px 0 14px; line-height:1.5;}
+.dficha .df-res strong{color:var(--ink);}
+.dficha .df-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px;}
+.dficha h4{font-family:var(--mono); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--ink-2); margin:0 0 8px;}
+.dficha .df-anios{list-style:none; margin:0; padding:0;}
+.dficha .df-anios li{display:grid; grid-template-columns:38px minmax(0,1fr) 72px; gap:8px; align-items:center; font-size:12.5px; padding:2px 0;}
+.dficha .df-anios li.sel{font-weight:700;}
+.dficha .df-y{font-family:var(--mono); color:var(--ink-3);}
+.dficha .df-bar{display:flex; height:10px; background:var(--line); border-radius:2px; overflow:hidden;}
+.dficha .df-bar span{display:block; height:100%;}
+/* barras de las gráficas: rojo con borde negro, para que se distingan mejor */
+.chartbox svg rect.barra{stroke:var(--ink); stroke-width:2;}
+.dficha .df-bar span{box-shadow:inset 0 0 0 1.5px var(--ink);}
+
+.dficha .df-n{text-align:right; font-family:var(--mono);}
+.dficha .df-lista{margin:0; padding:0 0 0 18px; font-size:13px;}
+.dficha .df-lista li{padding:3px 0; border-bottom:1px solid var(--line);}
+.dficha .df-lista li span{display:inline-block; max-width:calc(100% - 70px); vertical-align:top;}
+.dficha .df-lista li b{float:right; font-family:var(--mono); font-weight:500;}
+.dficha .df-lista li.sel{color:var(--accent); font-weight:600;}
+.dficha .df-otros{color:var(--ink-3); list-style:none;}
+.dficha .df-nota{font-size:12px; color:var(--ink-3); margin:8px 0 0;}
+.dficha .df-nota .sw{display:inline-block; width:9px; height:9px; border-radius:2px; vertical-align:-1px; margin-right:4px;}
+@media (max-width: 900px){ .dficha .df-grid{grid-template-columns:minmax(0,1fr);} }

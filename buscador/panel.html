@@ -1,0 +1,44 @@
+<section class="panel" id="buscar">
+  <div class="phead"><h2>Buscar un contrato</h2></div>
+  <div class="pnote bnota" id="bNote">Busca por contratista, NIT o cédula, número de contrato, entidad o palabras del objeto. Incluye los contratos de SECOP II de COP 50 millones o más firmados desde 2016.</div>
+  <div class="card bcard">
+    <form id="bForm" class="bform" autocomplete="off">
+      <div class="bq">
+        <div class="bqcab"><label class="flabel" for="bQ">Qué buscar</label><button type="button" class="reset bej" id="bEj">Ver un ejemplo</button></div>
+        <input type="search" id="bQ" aria-describedby="bAtajos">
+      </div>
+      <button type="submit" class="bbtn" id="bGo">Buscar</button>
+      <div class="bmasf" id="bMasF">
+        <div class="bfiltros">
+          <div class="fgroup"><label class="flabel" for="bDesdeMes">Desde</label>
+            <div class="bfecha"><select id="bDesdeMes" aria-label="Mes inicial"></select><select id="bDesde" aria-label="Año inicial"></select></div></div>
+          <div class="fgroup"><label class="flabel" for="bHastaMes">Hasta</label>
+            <div class="bfecha"><select id="bHastaMes" aria-label="Mes final"></select><select id="bHasta" aria-label="Año final"></select></div></div>
+          <div class="fgroup"><label class="flabel" for="bOrden">Orden</label>
+            <select id="bOrden"><option value="">Todos</option><option value="0">Territorial</option><option value="1">Nacional</option><option value="2">Corporación Autónoma</option></select></div>
+          <div class="fgroup"><label class="flabel" for="bMin">Valor mínimo</label>
+            <select id="bMin"><option value="0">Cualquier valor</option><option value="5e7">COP 50 millones</option><option value="1e8" selected>COP 100 millones</option><option value="5e8">COP 500 millones</option><option value="1e9">COP 1.000 millones</option><option value="1e10">COP 10.000 millones</option><option value="1e11">COP 100.000 millones</option><option value="1e12">COP 1 billón</option></select></div>
+          <div class="fgroup"><label class="flabel" for="bSort">Ordenar por</label>
+            <select id="bSort"><option value="r" selected>Más relevantes</option><option value="v">Mayor valor</option><option value="f">Más recientes</option></select></div>
+          <button type="button" class="reset" id="bLimpiar">Limpiar filtros</button>
+        </div>
+      </div>
+    </form>
+    <div class="bsug" id="bAtajos"><span>Busca directo con una palabra al comienzo:</span>
+      <button type="button" data-p="cédula " title="Cédula o NIT del contratista, o NIT de la entidad">cédula o NIT</button>
+      <button type="button" data-p="contrato " title="Número que le dio la entidad (399 de 2023) o identificador del SECOP (CO1.PCCNTR.4783593)">contrato</button>
+      <button type="button" data-p="entidad " title="Solo en el nombre de la entidad que contrata">entidad</button>
+      <button type="button" data-p="contratista " title="Solo en el nombre del contratista o de los integrantes del consorcio">contratista</button>
+      <button type="button" data-p="objeto " title="Solo en la descripción del contrato">objeto</button>
+    </div>
+    <details class="bcomo"><summary>¿Cómo buscar?</summary><div id="bComo"></div></details>
+    <div class="bmeta" id="bMeta" aria-live="polite"></div>
+    <div class="tscroll" id="bTabla" hidden><table id="bT">
+      <thead><tr><th>Firma</th><th>Entidad</th><th>Contratista</th><th>Objeto</th><th class="num">Valor</th><th></th></tr></thead>
+      <tbody></tbody></table></div>
+    <nav class="pager" id="bPag" aria-label="Páginas de los resultados de la búsqueda"></nav>
+    <div class="bfoot">
+      <a id="bFuera" class="bfuera" target="_blank" rel="noopener" hidden></a>
+    </div>
+  </div>
+</section>

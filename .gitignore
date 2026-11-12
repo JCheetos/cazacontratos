@@ -1,0 +1,27 @@
+# Todo lo que se genera en cada corrida
+/sitio/
+/anterior/
+/salida/
+/contratos_dashboard.html
+/dashboard.html
+/datos.json
+/datos_base.json
+/datos_base_orden.json
+/datos_publicar.json
+/reunidos.txt
+/sin_nit_unidos.txt
+/_lote.csv
+/actualizar/tmp_*/
+/actualizar/logs/
+/actualizar/estado.json
+/actualizar/resumen.*
+/actualizar/datos_hoy_*.json
+/actualizar/datos_anterior.json
+/actualizar/contratos_dashboard_anterior.html
+/actualizar/aceptar_cambios.txt
+# Descargas del buscador (pesan cientos de MB y se bajan de nuevo cada día)
+/buscador/*.json
+/buscador/pub/
+/actualizar/tmp_ago/
+__pycache__/
+*.pyc

@@ -1,0 +1,90 @@
+/* ---------- buscador de contratos ---------- */
+.bcard{display:flex; flex-direction:column; gap:12px;}
+.bform{display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;}
+.bq{display:flex; flex-direction:column; gap:4px; flex:1 1 280px; min-width:0;}
+.bq input{width:100%; font-size:15px; min-height:38px;}
+/* «Ver un ejemplo», al lado de la etiqueta de la casilla */
+.bqcab{display:flex; justify-content:space-between; align-items:baseline; gap:12px;}
+.bej{padding:0; font-size:13px;}
+
+.bbtn{font-family:var(--sans); font-size:13px; font-weight:500; color:#fff; background:var(--accent); border:0; border-radius:5px; padding:0 18px; min-height:38px; cursor:pointer;}
+.bbtn:hover{filter:brightness(1.08);}
+.bsug{display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12px; color:var(--ink-3);}
+.bsug button{font-family:var(--sans); font-size:12px; color:var(--accent); background:var(--accent-soft); border:0; border-radius:99px; padding:3px 10px; cursor:pointer;}
+.bmeta{font-size:13px; color:var(--ink-2); min-height:20px;}
+.bmeta strong{color:var(--ink); font-variant-numeric:tabular-nums;}
+#bT{min-width:760px;}
+#bT td{vertical-align:top;}
+#bT .bf{font-family:var(--mono); font-size:12px; white-space:nowrap; color:var(--ink-2);}
+#bT .be{max-width:190px;}
+#bT .bp{max-width:210px;}
+#bT .bdoc{display:block; font-family:var(--mono); font-size:12px; color:var(--ink-3);}
+#bT .bo{max-width:340px; color:var(--ink-2); font-size:12.5px;}
+#bT .bo .btipo{display:block; font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-3); margin-top:3px;}
+#bT .bl a{font-size:12px; color:var(--accent); white-space:nowrap;}
+#bT tr.bx td{color:var(--ink-3);}
+#bT tr.bx td.num{text-decoration:line-through;}
+.bflag{display:inline-block; font-family:var(--mono); font-size:12px; padding:1px 6px; border-radius:99px; margin-top:4px; background:var(--surface-2); color:var(--ink-2);}
+.bfoot{display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between;}
+.bfuera{font-size:12.5px; color:var(--accent);}
+.bvacio{padding:18px 4px; color:var(--ink-2);}
+#bT .bsoc{display:block; font-size:12px; color:var(--ink-3); margin-top:3px; line-height:1.35;}
+.bfecha{display:flex; gap:4px;}
+.bfecha select{min-width:0;}
+
+.bsug > span{margin-right:2px;}
+.bsug button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+.bint{display:block; font-size:12px; color:var(--ink-3); margin:2px 0;}
+#bT .bo .bnum{display:block; font-family:var(--mono); font-size:12px; color:var(--ink-2); margin-top:3px; word-break:break-word;}
+.bnota p{margin:0 0 6px;}
+.bnota{max-width:none;}
+.bnota p.b-lead{font-family:var(--serif); font-size:clamp(19px,2vw,22px); line-height:1.3; color:var(--ink); margin:2px 0 6px;}
+.bayuda{margin:0; padding-left:18px; display:grid; gap:3px;}
+.bayuda strong{color:var(--ink); font-weight:600;}
+
+/* casilla y botón primero; filtros y ayuda plegados */
+.bmasf{flex-basis:100%; min-width:0;}
+.bmasf > summary, .bcomo > summary{cursor:pointer; font-size:12.5px; color:var(--accent); font-weight:500; max-width:100%;}
+.bfiltros{display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; margin-top:10px;}
+.bcomo{font-size:12.5px; color:var(--ink-2);}
+.bcomo .bayuda{margin-top:6px;}
+
+/* nombres que abren su búsqueda (tablas del tablero y resultados): texto con subrayado fino, rojo al pasar */
+.abus{font:inherit; color:inherit; background:none; border:0; padding:0; margin:0; text-align:left; cursor:pointer;
+  text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; text-decoration-color:var(--line-2);}
+.abus:hover{color:var(--accent); text-decoration-color:var(--accent);}
+.abus:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+td > .abus{display:block; max-width:100%;}
+.bsoc .abus{display:inline;}
+#buscar{scroll-margin-top:calc(var(--cabezote, 0px) + 8px);}
+
+/* resultados: el contratista resalta sobre sus datos; sin resultados, botones para ampliar la búsqueda */
+#bT .bpn{display:block; font-weight:600; color:var(--ink);}
+#bT .bobj{display:block;}
+#bT td.num{font-weight:600; color:var(--ink); white-space:nowrap;}
+#bTabla{scroll-margin-top:calc(var(--cabezote, 0px) + 12px);}
+#bPag:empty{display:none;}
+.bacciones{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 2px;}
+.bacc{font-family:var(--sans); font-size:13px; font-weight:600; color:var(--accent); background:var(--surface); border:1px solid var(--accent); border-radius:2px; padding:8px 12px; min-height:40px; cursor:pointer;}
+.bacc:hover{background:var(--accent); color:#fff;}
+.bacc:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+/* celular: cada resultado es una ficha apilada, con el valor arriba junto al contratista */
+@media (max-width: 600px){
+  #bTabla.tscroll{overflow:visible;}
+  #bT{min-width:0; width:100%;}
+  #bT thead{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
+  #bT tbody, #bT tr, #bT td{display:block;}
+  #bT tr{display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"valor valor" "prov prov" "ent ent" "obj obj" "fecha link";
+    gap:6px 12px; padding:14px 0; border-bottom:1px solid var(--line-2);}
+  #bT td{padding:0; border:0; max-width:none;}
+  #bT td.num{grid-area:valor; text-align:left; font-size:18px;}
+  #bT .bp{grid-area:prov; max-width:none;}
+  #bT .be{grid-area:ent; max-width:none; font-size:13px;}
+  #bT .be::before{content:"Entidad: "; font-weight:600;}
+  #bT .bo{grid-area:obj; max-width:none;}
+  #bT .bf{grid-area:fecha; align-self:center;}
+  #bT .bf::before{content:"Firmado el "; font-family:var(--sans);}
+  #bT .bl{grid-area:link; text-align:right;}
+  #bT .bl a{display:inline-flex; align-items:center; min-height:44px; padding:0 4px; font-size:13px; font-weight:600;}
+}
