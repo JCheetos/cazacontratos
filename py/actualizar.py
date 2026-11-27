@@ -15,7 +15,7 @@ import os
 import shutil
 import traceback
 
-from comun import a_json, escribir_texto, fmt_es, leer_csv, leer_json, ruta
+from comun import a_json, escribir_texto, fmt_es, forzado, leer_csv, leer_json, primera_publicacion, ruta
 import cce as m_cce
 import construir as m_construir
 import depuracion as m_dep
@@ -42,7 +42,10 @@ def estado(a, fecha, fase, ok, msg):
         fecha, fase, 'true' if ok else 'false', msg, f'{dt.datetime.now():%H:%M}'))
 
 
-def actualizar(fin=None, sin_descargas=False):
+def actualizar(fin=None, sin_descargas=False, base=None):
+    """base: descarga aceptada con la que se compara (la última del mismo corte que pasó los controles).
+    Sin base, usa actualizar/datos_anterior.json como antes. Devuelve el veredicto de los controles
+    ({'publicar': bool, 'alertas': [...]}); quien llama decide qué hacer, pero «publicar: False» debe detener todo."""
     d, a = ruta(), ruta('actualizar')
     hoy = dt.date.today()
     fin = fin or (hoy.replace(day=1) + dt.timedelta(days=32)).replace(day=1).isoformat()
@@ -79,7 +82,9 @@ def actualizar(fin=None, sin_descargas=False):
                 previo = json.loads((a / 'estado.json').read_text(encoding='utf-8-sig'))
             except ValueError:
                 previo = None
-        if previo and previo.get('ok') and previo.get('fase') == 'listo':
+        if base is not None:
+            log(f'Se compara contra la última descarga aceptada del mismo corte: {base.name}')
+        elif previo and previo.get('ok') and previo.get('fase') == 'listo':
             if (d / 'datos.json').exists():
                 shutil.copyfile(d / 'datos.json', a / 'datos_anterior.json')
             if (d / 'contratos_dashboard.html').exists():
@@ -99,6 +104,9 @@ def actualizar(fin=None, sin_descargas=False):
                 log_paso(f'contratos de más de 10.000 millones: {ahora} (antes {antes})')
                 if antes > 0 and ahora < 0.98 * antes:
                     raise RuntimeError(f'el barrido trajo menos contratos que antes ({antes} -> {ahora}): posible descarga incompleta')
+                if antes == 0 and not primera_publicacion():
+                    raise RuntimeError('no hay barrido anterior con qué comparar (barrido_contratos.csv): sin ese contraste '
+                                       'no se sigue; si es la primera corrida, autorizarla con SECOP_PRIMERA=true')
                 m_dep.clasificar()
                 m_dep.depurar()
                 m_dep.excluidos_orden()
@@ -113,7 +121,7 @@ def actualizar(fin=None, sin_descargas=False):
             m_cce.cce()
             m_cce.ensamblar()
         fase('Orden, NIT cruzados y ensamblado', ensamblado)
-        fase('Resumen y controles', lambda: resumen(log_paso))
+        fase('Resumen y controles', lambda: resumen(log_paso, base))
         r = json.loads((a / 'resumen.json').read_text(encoding='utf-8'))
         if r['publicar']:
             estado(a, hoy, 'listo', True, 'listo para publicar')
@@ -121,6 +129,7 @@ def actualizar(fin=None, sin_descargas=False):
         else:
             estado(a, hoy, 'retenido', False, 'no se publica: ' + ' | '.join(r['alertas']))
             log('RETENIDO: revisar alertas')
+        return r
     finally:
         for mod in (comun, m_cce, m_construir, m_dep, m_desc, m_orden, m_s1):
             mod.log = comun_log_original
@@ -148,10 +157,11 @@ def cifras(D):
     return o
 
 
-def resumen(log=print):
+def resumen(log=print, base=None):
     d, a = ruta(), ruta('actualizar')
+    base = base or a / 'datos_anterior.json'
     NUE = cifras(leer_json(d / 'datos.json'))
-    ANT = cifras(leer_json(a / 'datos_anterior.json')) if (a / 'datos_anterior.json').exists() else None
+    ANT = cifras(leer_json(base)) if base.exists() else None
     F = lambda x: fmt_es(float(x))
     B = lambda x: fmt_es(float(x) / 1e12, 1)
     L, alertas = [f"Datos al {NUE['asof']} · {NUE['meses']} meses, el último {NUE['ult']}"], []
@@ -189,12 +199,18 @@ def resumen(log=print):
             L += ['', f'Dejaron de marcarse ({len(salen)}): la entidad corrigió o borró el registro, o cambió el cotejo.']
     else:
         L.append(f"Contratos: {F(tn)} · valor cotejado {B(NUE['v'])} billones · descartadas {NUE['err'][0] + NUE['err'][1]} · por revisar {NUE['err'][2]}")
-        L.append('(Primera corrida: no hay versión anterior con qué comparar.)')
-    # para aceptar a propósito una caída ya revisada: crear actualizar/aceptar_cambios.txt
-    if alertas and (a / 'aceptar_cambios.txt').exists():
-        L += ['', 'Cambios aceptados a mano (aceptar_cambios.txt):'] + [f'  - {x}' for x in alertas]
+        # falla cerrado: sin descarga anterior no hay contraste, y una descarga a medias pasaría sin aviso
+        if primera_publicacion():
+            L.append('(Primera corrida autorizada con SECOP_PRIMERA: no hay descarga anterior con qué comparar.)')
+        else:
+            alertas.append(f'No hay descarga anterior con qué comparar ({base.name}). Sin ese contraste no se publica; '
+                           'si es la primera corrida, autorizarla con SECOP_PRIMERA=true.')
+    # para aceptar a propósito una caída ya revisada: crear actualizar/aceptar_cambios.txt (o SECOP_FORZAR=true)
+    if alertas and ((a / 'aceptar_cambios.txt').exists() or forzado()):
+        L += ['', 'Cambios aceptados a mano (aceptar_cambios.txt o SECOP_FORZAR):'] + [f'  - {x}' for x in alertas]
         alertas = []
-        (a / 'aceptar_cambios.txt').unlink()
+        if (a / 'aceptar_cambios.txt').exists():
+            (a / 'aceptar_cambios.txt').unlink()
     if alertas:
         L += ['', 'NO SE PUBLICA — revisar primero:'] + [f'  - {x}' for x in alertas]
     escribir_texto(a / 'resumen.txt', ''.join(l + '\n' for l in L))

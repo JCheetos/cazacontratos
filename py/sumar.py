@@ -10,7 +10,7 @@
 """
 import math
 
-from comun import DictCI, a_json, clave_cultura, escribir_texto, leer_json, leer_texto, log, ruta
+from comun import DictCI, a_json, clave_cultura, escribir_texto, insertar_datos, leer_json, leer_texto, log, ruta
 
 
 def sumar():
@@ -175,7 +175,7 @@ def sumar():
     txt = a_json(out)
     escribir_texto(d / 'datos_publicar.json', txt)
     html = leer_texto(d / 'dashboard.html')
-    escribir_texto(d / 'contratos_dashboard.html', html.replace('/*__DATOS__*/', txt))
+    escribir_texto(d / 'contratos_dashboard.html', insertar_datos(html, txt))
     log(f"asof {out['asof']} · {len(txt) / 1024:,.0f} KB".replace(',', '.'))
 
 

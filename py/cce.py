@@ -2,7 +2,7 @@
 (antes cce_datos.ps1), y ensamblado del tablero (antes ensamblar.ps1)."""
 import shutil
 
-from comun import a_json, entero, escribir_texto, leer_csv, leer_texto, log, ruta
+from comun import a_json, entero, escribir_texto, insertar_datos, leer_csv, leer_texto, log, ruta
 
 AN = list(range(2016, 2027))
 ET2 = ['0 tipo PS', '1 estado valido', '2 persona natural', '3 rango 1M-500M', '4 justificacion', '5 palabras clave']
@@ -54,9 +54,7 @@ def ensamblar():
     d = ruta()
     html = leer_texto(d / 'dashboard.html')
     js = leer_texto(d / 'datos.json')
-    if '/*__DATOS__*/' not in html:
-        raise RuntimeError('falta la marca __DATOS__')
-    out = html.replace('/*__DATOS__*/', js)
+    out = insertar_datos(html, js)
     escribir_texto(d / 'contratos_dashboard.html', out)
     log(f'datos.json : {round(len(js) / 1024)} KB')
     log(f'salida     : {round(len(out) / 1024)} KB -> contratos_dashboard.html')

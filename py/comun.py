@@ -190,6 +190,40 @@ def a_json(obj):
     return json.dumps(limpia(obj), ensure_ascii=False, separators=(',', ':'))
 
 
+# Los datos van dentro de <script id="datos" type="application/json"> en la página. Vienen del SECOP, donde
+# cualquiera registra nombres y descripciones: un «</script>» en un nombre cerraría la etiqueta y lo que siga
+# se ejecutaría como HTML en el origen del sitio. En JSON, «<», «>» y «&» solo pueden ir dentro de cadenas, así
+# que escribirlos como <, > y & no cambia lo que lee JSON.parse. U+2028 y U+2029 también se
+# escapan (son saltos de línea para algunos lectores de JavaScript).
+_EN_SCRIPT = {'<': '\\u003c', '>': '\\u003e', '&': '\\u0026', ' ': '\\u2028', ' ': '\\u2029'}
+
+
+# Controles que fallan cerrados: si falta con qué comparar, no se publica, salvo que alguien lo autorice
+# a propósito. SECOP_PRIMERA=true es solo para la primera publicación (no hay versión anterior);
+# SECOP_FORZAR=true publica aunque haya alertas, después de revisarlas.
+def primera_publicacion():
+    return os.environ.get('SECOP_PRIMERA') == 'true'
+
+
+def forzado():
+    return os.environ.get('SECOP_FORZAR') == 'true'
+
+
+def json_en_script(txt):
+    """Texto JSON listo para pegar dentro de una etiqueta <script> sin que pueda cerrarla."""
+    return ''.join(_EN_SCRIPT.get(c, c) for c in txt)
+
+
+def insertar_datos(html, txt):
+    """Pone los datos en la única marca /*__DATOS__*/ de la página, escapados para ir dentro de <script>."""
+    if html.count('/*__DATOS__*/') != 1:
+        raise RuntimeError('la página debe tener una sola marca /*__DATOS__*/')
+    seguro = json_en_script(txt)
+    if '</' in seguro.lower() or '<!--' in seguro:
+        raise RuntimeError('los datos todavía pueden cerrar la etiqueta <script>')
+    return html.replace('/*__DATOS__*/', seguro)
+
+
 def escribir_texto(f, t, bom=False):
     Path(f).parent.mkdir(parents=True, exist_ok=True)
     with open(f, 'w', encoding='utf-8-sig' if bom else 'utf-8', newline='') as h:

@@ -46,14 +46,70 @@ def paso(nombre, fn):
     log(f'{nombre}: {(time.time() - t) / 60:.0f} min')
 
 
+# Última descarga de cada corte que pasó todos los controles: es la línea base de la corrida siguiente.
+# Solo se reemplaza al final, cuando todo pasó, para que una descarga mala nunca se vuelva la referencia.
+ACEPTADA = {'sep': 'aceptado_corte_sep.json', 'completo': 'aceptado_completo.json'}
+
+
+class Retenido(RuntimeError):
+    """Los controles dijeron «no se publica»: se detiene todo y el sitio sigue con la versión anterior."""
+
+
+def exige(veredicto, cual):
+    if not veredicto or not veredicto.get('publicar'):
+        alertas = (veredicto or {}).get('alertas') or ['sin veredicto de los controles']
+        raise Retenido(f'NO SE PUBLICA ({cual}): ' + ' | '.join(alertas))
+
+
+def cortes_cuadran(sep, completo):
+    """Las dos descargas del mismo día tienen que coincidir en todo lo firmado hasta el 30 de septiembre de 2026:
+    la suma de lo nuevo es «completa − corte», y si una de las dos llegó a medias (datos.gov.co recargando
+    la base), esa resta sale mal sin que nada más lo note."""
+    def por_anio(D):
+        o = {}
+        for r in D['hm']:
+            mes = str(D['meses'][int(r[0])])
+            if mes < CORTE_SEP[:7]:
+                k = f"{'SECOP II' if int(r[1]) == 1 else 'SECOP I'} {mes[:4]}"
+                o[k] = o.get(k, 0) + int(r[4])
+        return o
+    S, C = por_anio(comun.leer_json(sep)), por_anio(comun.leer_json(completo))
+    alertas = []
+    for k in sorted(set(S) | set(C)):
+        s, c = S.get(k, 0), C.get(k, 0)
+        if max(s, c) >= 1000 and abs(c - s) > 0.005 * max(s, c):
+            alertas.append(f'{k}: la descarga con corte dice {comun.fmt_es(s)} y la completa {comun.fmt_es(c)}.')
+    ts, tc = sum(S.values()), sum(C.values())
+    if ts and abs(tc - ts) > 0.001 * ts:
+        alertas.append(f'Hasta el 30 de septiembre, las dos descargas no cuadran ({comun.fmt_es(ts)} contra {comun.fmt_es(tc)}).')
+    if alertas and not comun.forzado():
+        raise Retenido('NO SE PUBLICA (las dos descargas del día no coinciden hasta el 30 de septiembre): ' + ' | '.join(alertas))
+    log('CORTES_CUADRAN' + (' (alertas aceptadas con SECOP_FORZAR)' if alertas else ''))
+
+
 def dos_cortes():
     d, a = ruta(), ruta('actualizar')
-    actualizar.actualizar(fin=CORTE_SEP)
+    exige(actualizar.actualizar(fin=CORTE_SEP, base=a / ACEPTADA['sep']), 'descarga con corte al 30 de septiembre')
     shutil.copyfile(d / 'datos.json', a / 'datos_hoy_corte_sep.json')
     log('CORTE_SEP_OK')
-    actualizar.actualizar()
+    exige(actualizar.actualizar(base=a / ACEPTADA['completo']), 'descarga completa')
     shutil.copyfile(d / 'datos.json', a / 'datos_hoy_completo.json')
     log('COMPLETO_OK')
+    cortes_cuadran(a / 'datos_hoy_corte_sep.json', a / 'datos_hoy_completo.json')
+
+
+def aceptar_descargas():
+    """Todo pasó: las descargas de hoy y el sitio armado quedan como referencia para la próxima corrida.
+    En GitHub Actions, anterior/ se vuelve a bajar del sitio publicado al empezar; en un computador o servidor
+    sin --publicar-en, anterior/ guarda la última versión que pasó los controles."""
+    d, a = ruta(), ruta('actualizar')
+    shutil.copyfile(a / 'datos_hoy_corte_sep.json', a / ACEPTADA['sep'])
+    shutil.copyfile(a / 'datos_hoy_completo.json', a / ACEPTADA['completo'])
+    (d / 'anterior').mkdir(exist_ok=True)
+    shutil.copyfile(d / 'sitio' / 'datos.json', d / 'anterior' / 'datos.json')
+    if (d / 'sitio' / 'buscador' / 'indice.json').exists():
+        shutil.copyfile(d / 'sitio' / 'buscador' / 'indice.json', d / 'anterior' / 'indice.json')
+    log('Descargas y sitio de hoy aceptados como referencia para la próxima corrida')
 
 
 class EnParalelo(threading.Thread):
@@ -94,10 +150,16 @@ def main(sin_buscador=False, publicar_en=None):
     if bajadas:
         paso('Índice del buscador', lambda: (bajadas.espera(), buscador.armar()))
     paso('Carpeta del sitio', publicar.armar_sitio)
-    log(f'TODO_OK en {(time.time() - t0) / 60:.0f} min')
     if publicar_en:
         if not publicar.instalar(publicar_en):
             return 2
+    else:
+        # sin servidor propio (GitHub Actions publica en otro paso): los mismos controles corren aquí y otra vez
+        # en el flujo antes de publicar; si no pasan, la corrida termina con error y no se acepta nada
+        if not publicar.verificar(d / 'sitio', d / 'anterior'):
+            return 2
+    aceptar_descargas()
+    log(f'TODO_OK en {(time.time() - t0) / 60:.0f} min')
     return 0
 
 
@@ -120,6 +182,9 @@ if __name__ == '__main__':
         sys.exit(0)
     try:
         sys.exit(main(x.sin_buscador, x.publicar_en))
+    except Retenido as e:
+        log(str(e))
+        sys.exit(2)
     except Exception as e:   # noqa: BLE001
         log(f'ERROR: {e}')
         sys.exit(1)

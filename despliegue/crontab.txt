@@ -1,4 +1,11 @@
-# Alternativa a systemd: una línea de crontab (crontab -e) para el usuario que corre la actualización.
-# Todos los días a las 3:00 a. m. hora de Colombia; la bitácora queda en actualizar/logs/.
-CRON_TZ=America/Bogota
-0 3 * * * cd /opt/cazacontratos && TZ=America/Bogota /usr/bin/python3 py/correr.py --publicar-en /var/www/cazacontratos >> actualizar/logs/cron.log 2>&1
+# Alternativa a systemd, solo si el servidor no lo tiene (se recomienda cazacontratos.timer, que además aísla el proceso).
+#
+# Ojo con la hora: el cron de Debian y Ubuntu ignora CRON_TZ, así que la línea corre a la hora del servidor.
+# Colombia es UTC-5 todo el año (no cambia de horario): con el servidor en UTC, las 3:00 a. m. de Colombia son las 8:00.
+# Revisar la zona del servidor con «timedatectl» y ajustar la hora de la línea si no está en UTC.
+#
+# El token de datos.gov.co se lee de /etc/cazacontratos/secretos.env (permisos 600, dueño el usuario que corre esto),
+# nunca escrito en esta línea: el crontab lo pueden leer otros procesos y queda en los respaldos.
+#
+# Para el usuario «cazacontratos» (sudo crontab -u cazacontratos -e):
+0 8 * * * cd /opt/cazacontratos && set -a && . /etc/cazacontratos/secretos.env && set +a && TZ=America/Bogota /usr/bin/python3 py/correr.py --publicar-en /srv/cazacontratos/sitio >> actualizar/logs/cron.log 2>&1

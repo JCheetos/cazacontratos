@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cazacontratos · Contratación pública en Colombia</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap">
@@ -661,7 +662,7 @@ h2{font-size:clamp(22px,2.6vw,28px); font-weight:600; line-height:1.15; letter-s
 </section>
 <section class="panel">
   <div class="phead"><h2 data-ord>Contratos por año</h2>
-    <div class="seg" id="aMed" role="group" aria-label="Qué muestra la gráfica anual"></div>
+    <div class="seg" id="aMed" role="group" aria-label="Qué muestra la gráfica anual" style="display:none"></div><!-- la pestaña «% prestación de servicios» se quitó: la gráfica anual muestra solo contratos -->
   </div>
   <p class="pnote" id="aNoteN" style="display:none"></p>
   <p class="pnote" id="aNoteE" hidden></p>
@@ -1195,7 +1196,7 @@ function chartMes(){
     var gi=gobDeMes(mn), h='<div class="tt">'+lbl+(gi>=0?' · '+GOB[gi].n:'')+'</div>';
     series.forEach(function(s,si){
       dots[si].setAttribute('cx',x); dots[si].setAttribute('cy',ys(s[i])); dots[si].setAttribute('opacity',1);
-      h+='<div class="tr"><span class="tn"><span class="sw" style="background:'+cv(SER[si%SER.length])+'"></span>'+names[si]+'</span><b>'+fmt(s[i])+'</b></div>';
+      h+='<div class="tr"><span class="tn"><span class="sw" style="background:'+cv(SER[si%SER.length])+'"></span>'+esc(names[si])+'</span><b>'+fmt(s[i])+'</b></div>';
     });
     showTip(tip,box,x/W*r.width, ev.clientY-r.top, h);
   });
@@ -1205,7 +1206,7 @@ function chartMes(){
   });
 
   if(series.length>1) names.forEach(function(n,i){
-    var d=el('div','lg'); d.innerHTML='<span class="sw" style="background:'+cv(SER[i%SER.length])+'"></span>'+n; leg.appendChild(d);
+    var d=el('div','lg'); d.innerHTML='<span class="sw" style="background:'+cv(SER[i%SER.length])+'"></span>'+esc(n); leg.appendChild(d);
   });
   if(promMov.length){ var dp=el('div','lg'); dp.textContent='Promedio de contratos al mes: '+promMov.join(' · '); leg.appendChild(dp); }
 
@@ -1293,14 +1294,14 @@ function chartAnio(){
     var k=+tgt.dataset.k, r=svg.getBoundingClientRect();
     var h='<div class="tt">'+D.anios[ais[k]]+(anioIncompleto(D.anios[ais[k]])?' (enero a '+MESES_L[+D.asof.slice(5,7)-1]+', año en curso)':'')+'</div>';
     stack.forEach(function(arr,si){
-      h+='<div class="tr"><span class="tn"><span class="sw" style="background:'+cv(SER[colores[si]%SER.length])+'"></span>'+names[si]+'</span><b>'+fmt(arr[k])+'</b></div>';
+      h+='<div class="tr"><span class="tn"><span class="sw" style="background:'+cv(SER[colores[si]%SER.length])+'"></span>'+esc(names[si])+'</span><b>'+fmt(arr[k])+'</b></div>';
     });
     if(stack.length>1) h+='<div class="tr" style="border-top:1px solid '+cv('--line')+';margin-top:5px;padding-top:5px"><span>Total</span><b>'+fmt(totals[k])+'</b></div>';
     showTip(tip,box,(ev.clientX-r.left), (ev.clientY-r.top), h);
   });
   svg.addEventListener('pointerleave',function(){ tip.classList.remove('on'); });
   if(names.length>1) names.forEach(function(n,i){
-    var d=el('div','lg'); d.innerHTML='<span class="sw" style="background:'+cv(SER[colores[i]%SER.length])+'"></span>'+n; leg.appendChild(d);
+    var d=el('div','lg'); d.innerHTML='<span class="sw" style="background:'+cv(SER[colores[i]%SER.length])+'"></span>'+esc(n); leg.appendChild(d);
   });
   if(hayInc){ var di=el('div','lg'); di.innerHTML='<span class="sw" style="background:transparent;border:1.5px dashed '+cv('--ink-3')+'"></span>Año en curso: enero a '+MESES_L[+D.asof.slice(5,7)-1]; leg.appendChild(di); }
   // nota de la vista por entidad
@@ -1590,7 +1591,7 @@ function chartDep(){
   svg.addEventListener('pointermove',function(ev){
     var tgt=ev.target; if(!tgt.dataset || tgt.dataset.k===undefined) return;
     var o=L[+tgt.dataset.k], rct=svg.getBoundingClientRect();
-    var h='<div class="tt">'+o.nom+(T>=0?' · '+D.tipos[T]:'')+'</div>';
+    var h='<div class="tt">'+esc(o.nom)+(T>=0?' · '+esc(D.tipos[T]):'')+'</div>';
     h+='<div class="tr"><span>Contratos</span><b>'+fmt(o.n)+'</b></div>';
     h+='<div class="tr"><span>Parte del país</span><b>'+pct(natN?o.n/natN:0)+'</b></div>';
     if(T>=0) h+='<div class="tr"><span>De todos los contratos del departamento</span><b>'+pct(o.sh)+'</b></div>';
@@ -1675,6 +1676,8 @@ function fichaDep(){
   grid.appendChild(c3);
   var pie=el('p','df-nota'); pie.textContent='La base abierta del SECOP no permite saber qué contratistas trabajan en cada departamento: para eso, busca el departamento o la entidad en «Buscar un contrato».'; f.appendChild(pie);
 }
+// enlaces que vienen en los datos del SECOP: solo http(s); un «javascript:» registrado por alguien no se vuelve enlace
+function urlSegura(u){ u=String(u||'').trim(); return /^https?:\/\//i.test(u) ? u : ''; }
 function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function notaDep(sinDep,natN,natSh,natR){
   var T=S.depT, porc=(S.depM===1 && T>=0), tasa=(S.depM===2);
@@ -2085,7 +2088,7 @@ function tablaMax(){
     var s3=el('span','enm'); s3.textContent=r[2]||'—'; s3.title=r[2]||''; td3.appendChild(s3); tr.appendChild(td3);
     var td4=el('td','num'); td4.textContent=fmtC(r[4]); tr.appendChild(td4);
     var td5=el('td');
-    if(r[6]){ var a=el('a'); a.href=r[6]; a.target='_blank'; a.rel='noopener noreferrer';
+    if(urlSegura(r[6])){ var a=el('a'); a.href=urlSegura(r[6]); a.target='_blank'; a.rel='noopener noreferrer';
       a.textContent='ver'; a.style.color=cv('--accent'); td5.appendChild(a); }
     else td5.textContent='—';
     tr.appendChild(td5);
@@ -2148,7 +2151,7 @@ function tablaErr(){
     var td5=el('td','num'); td5.textContent = r[5]>0 ? 'COP '+fmt(r[5]) : 'sin registro'; tr.appendChild(td5);
     var td6=el('td','num'); td6.textContent = r[5]>0 ? fmtFactor(parseFloat(r[4])/r[5]) : '—'; tr.appendChild(td6);
     var td7=el('td');
-    if(r[8]){ var a=el('a'); a.href=r[8]; a.target='_blank'; a.rel='noopener noreferrer';
+    if(urlSegura(r[8])){ var a=el('a'); a.href=urlSegura(r[8]); a.target='_blank'; a.rel='noopener noreferrer';
       a.textContent='ver'; a.style.color=cv('--accent'); td7.appendChild(a); }
     else td7.textContent='—';
     tr.appendChild(td7);
@@ -2355,13 +2358,13 @@ function chartGasto(){
     var k=+tgt.dataset.k, rct=svg.getBoundingClientRect();
     var h='<div class="tt">'+P.per[k].lbl+'</div>';
     capas.forEach(function(arr,ci){ if(arr[k]<=0) return;
-      h+='<div class="tr"><span class="tn"><span class="sw" style="background:'+colorCapa(ci)+'"></span>'+nombres[ci]+'</span><b>'+fmtC(arr[k])+'</b></div>'; });
+      h+='<div class="tr"><span class="tn"><span class="sw" style="background:'+colorCapa(ci)+'"></span>'+esc(nombres[ci])+'</span><b>'+fmtC(arr[k])+'</b></div>'; });
     h+='<div class="tr" style="border-top:1px solid '+cv('--line')+';margin-top:5px;padding-top:5px"><span>Total</span><b>'+fmtC(totales[k])+'</b></div>';
     showTip(tip,box,(ev.clientX-rct.left),(ev.clientY-rct.top),h);
   });
   svg.addEventListener('pointerleave',function(){ tip.classList.remove('on'); });
   nombres.forEach(function(nm2,k){ var dd=el('div','lg');
-    dd.innerHTML='<span class="sw" style="background:'+colorCapa(k)+'"></span>'+nm2; leg.appendChild(dd); });
+    dd.innerHTML='<span class="sw" style="background:'+colorCapa(k)+'"></span>'+esc(nm2); leg.appendChild(dd); });
   if(S.vPer===1){ var l2=el('div','lg'); l2.textContent='Las cifras sobre las barras están en billones de pesos.'+(hastaTxt()?' '+hastaTxt()+'.':''); leg.appendChild(l2); }
 }
 
@@ -2489,12 +2492,12 @@ function cceChart(){
     var i=Math.round((px-ml)/(iw/Math.max(1,ks.length-1))); if(i<0)i=0; if(i>=ks.length)i=ks.length-1;
     var x=xs(i); cross.setAttribute('x1',x); cross.setAttribute('x2',x); cross.setAttribute('opacity',1);
     var h='<div class="tt">'+D.cce.an[ks[i]]+(D.cce.an[ks[i]]===2026?' · ene–ago':'')+'</div>';
-    series.forEach(function(s){ h+='<div class="tr"><span class="tn"><span class="sw" style="background:'+cv(s.c)+'"></span>'+s.n+'</span><b>'+f(s.d[i])+'</b></div>'; });
+    series.forEach(function(s){ h+='<div class="tr"><span class="tn"><span class="sw" style="background:'+cv(s.c)+'"></span>'+esc(s.n)+'</span><b>'+f(s.d[i])+'</b></div>'; });
     showTip(tip,box,x/W*rct.width, ev.clientY-rct.top, h);
   });
   svg.addEventListener('pointerleave',function(){ tip.classList.remove('on'); cross.setAttribute('opacity',0); });
   series.forEach(function(s){ var dd=el('div','lg');
-    dd.innerHTML='<span class="sw" style="background:'+cv(s.c)+'"></span>'+s.n; leg.appendChild(dd); });
+    dd.innerHTML='<span class="sw" style="background:'+cv(s.c)+'"></span>'+esc(s.n); leg.appendChild(dd); });
   var n2=el('div','lg'); n2.textContent='* 2026: de enero a agosto, el corte de CCE.'; leg.appendChild(n2);
 }
 
@@ -2599,7 +2602,7 @@ function barrasTop(boxId, legId, filas, etiqueta){
   svg.addEventListener('pointermove',function(ev){
     var tgt=ev.target; if(!tgt.dataset || tgt.dataset.k===undefined) return;
     var f=filas[+tgt.dataset.k], rct=svg.getBoundingClientRect();
-    var h='<div class="tt">'+f.nom+'</div>';
+    var h='<div class="tt">'+esc(f.nom)+'</div>';
     h+='<div class="tr"><span>Contratos</span><b>'+fmt(f.a+f.b)+'</b></div>';
     if(f.v!==undefined && hay2()) h+='<div class="tr"><span>Valor en SECOP II</span><b>'+fmtC(f.v)+'</b></div>';
     showTip(tip,box,(ev.clientX-rct.left),(ev.clientY-rct.top),h);
@@ -2876,7 +2879,7 @@ function fmtV0(v){
   return d1(v/1e6) + ' millones';
 }
 function fecha(f){ var s=String(f); return s.slice(6,8)+'/'+s.slice(4,6)+'/'+s.slice(0,4); }
-function enlace(l){ return /^https?:/.test(l) ? l : 'https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.'+l+'&isFromPublicArea=True&isModal=False'; }
+function enlace(l){ l=String(l||'').trim(); return /^https?:\/\//i.test(l) ? l : 'https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.'+encodeURIComponent(l)+'&isFromPublicArea=True&isModal=False'; }
 function el(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
 function toks(s){ return norm(s).replace(/(\d)\.(?=\d)/g,'$1').split(/\s+/).filter(Boolean); }
 function digitos(s){ return String(s||'').replace(/\D/g,''); }
@@ -3399,6 +3402,14 @@ function etiquetaDe(el){
     return limpio(lab ? lab.textContent : (el.getAttribute('aria-label') || el.id || 'campo'));
   }
   if (el.closest('.pager')) return 'Paginación';
+  // Nunca se envía un dato del SECOP: los nombres de contratistas y entidades que abren el buscador, y lo que
+  // está dentro de las tablas y fichas, se miden con una etiqueta fija (los nombres irían a Google si la página
+  // donde se incruste tiene analítica). Solo se conservan los textos fijos de la página.
+  if (el.classList && el.classList.contains('abus')) return 'Nombre que abre el buscador';
+  if (el.closest('tbody, #bT, .dficha, #depFicha')){
+    var t = limpio(el.textContent);
+    return /^(Ver en SECOP|Cerrar ficha)$/.test(t) ? t : 'Elemento de una tabla';
+  }
   return limpio(el.textContent) || el.id || el.tagName.toLowerCase();
 }
 

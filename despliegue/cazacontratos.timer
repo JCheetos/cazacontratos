@@ -1,10 +1,12 @@
-# Corre cazacontratos.service todos los días a las 3:00 a. m. (hora del servidor).
+# Corre cazacontratos.service todos los días a las 3:00 a. m. de Colombia, sin importar la zona horaria del servidor
+# (la zona va escrita en OnCalendar; necesita systemd 235 o más reciente).
 [Unit]
-Description=Cazacontratos todos los días a las 3:00 a. m.
+Description=Cazacontratos todos los días a las 3:00 a. m. (hora de Colombia)
 
 [Timer]
-OnCalendar=*-*-* 03:00:00
+OnCalendar=*-*-* 03:00:00 America/Bogota
 Persistent=true
+RandomizedDelaySec=10min
 
 [Install]
 WantedBy=timers.target

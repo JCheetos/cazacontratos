@@ -1,7 +1,16 @@
-# Servicio de systemd para la actualización diaria (va con cazacontratos.timer).
-# Copiar ambos archivos a /etc/systemd/system/, ajustar las rutas y el usuario, y activar:
+# Servicio de systemd para la actualización diaria en un servidor propio (va con cazacontratos.timer).
+# La actualización principal corre en GitHub Actions; esto es solo si el periódico la aloja en su servidor.
+#
+# Instalación:
+#   sudo useradd --system --home /opt/cazacontratos --shell /usr/sbin/nologin cazacontratos
+#   sudo mkdir -p /srv/cazacontratos && sudo chown cazacontratos: /srv/cazacontratos /opt/cazacontratos
+#   sudo install -d -m 700 /etc/cazacontratos
+#   sudo install -m 600 despliegue/secretos.env.ejemplo /etc/cazacontratos/secretos.env   # y poner el token adentro
+#   sudo cp despliegue/cazacontratos.service despliegue/cazacontratos.timer /etc/systemd/system/
 #   sudo systemctl daemon-reload && sudo systemctl enable --now cazacontratos.timer
 # Ver la última corrida:  journalctl -u cazacontratos --since today
+# Volver a la versión anterior:
+#   sudo -u cazacontratos python3 /opt/cazacontratos/py/publicar.py volver --destino /srv/cazacontratos/sitio
 [Unit]
 Description=Actualización diaria de Cazacontratos (datos abiertos del SECOP)
 Wants=network-online.target
@@ -10,9 +19,36 @@ After=network-online.target
 [Service]
 Type=oneshot
 User=cazacontratos
+Group=cazacontratos
 WorkingDirectory=/opt/cazacontratos
 Environment=TZ=America/Bogota PYTHONUNBUFFERED=1 PYTHONIOENCODING=utf-8
-# Clave gratuita de datos.gov.co (opcional, evita que limiten las consultas):
-# Environment=SOCRATA_APP_TOKEN=xxxxxxxx
-ExecStart=/usr/bin/python3 py/correr.py --publicar-en /var/www/cazacontratos
+# El token de datos.gov.co va en un archivo que solo lee root (systemd lo carga antes de bajar privilegios).
+# Escrito como Environment= aquí, cualquier usuario del servidor lo vería con «systemctl show».
+EnvironmentFile=-/etc/cazacontratos/secretos.env
+ExecStart=/usr/bin/python3 py/correr.py --publicar-en /srv/cazacontratos/sitio
 TimeoutStartSec=5h
+UMask=0022
+
+# Aislamiento: solo puede escribir en su carpeta y en la del sitio, sin privilegios ni capacidades extra.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/cazacontratos /srv/cazacontratos
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
