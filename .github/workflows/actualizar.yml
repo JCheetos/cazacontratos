@@ -141,7 +141,10 @@ jobs:
           name: sitio
           path: sitio/
           include-hidden-files: true
-          retention-days: 3
+          # 1 día: el artefacto solo hace falta para pasarlo al job publicar de esta misma
+          # corrida. Con dos corridas al día y 3 días de retención se agotaba el cupo de
+          # almacenamiento de artefactos del plan gratuito (500 MB compartidos).
+          retention-days: 1
 
       - name: Guardar registros
         if: always()
