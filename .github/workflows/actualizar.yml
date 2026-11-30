@@ -11,7 +11,10 @@ name: Actualizar Cazacontratos
 
 on:
   schedule:
-    - cron: '0 8 * * *'        # 3:00 a. m. en Colombia (UTC-5)
+    # GitHub atrasa las corridas programadas a la hora en punto (el 28 y el 29 de noviembre arrancaron
+    # ocho horas tarde). Minutos impares y una segunda corrida de respaldo en la mañana.
+    - cron: '17 7 * * *'       # 2:17 a. m. en Colombia (UTC-5)
+    - cron: '47 11 * * *'      # 6:47 a. m. en Colombia: respaldo, vuelve a publicar con los datos del día
   push:
     branches: [main]
     paths:
