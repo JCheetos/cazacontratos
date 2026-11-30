@@ -12,7 +12,7 @@ Si cualquier paso falla, se detiene con error y no se publica nada: el sitio sig
 
 Uso:
   python py/correr.py                                  actualización completa (deja sitio/)
-  python py/correr.py --publicar-en /var/www/cazacontratos
+  python py/correr.py --publicar-en /srv/cazacontratos/sitio
   python py/correr.py --sin-buscador                   sin rehacer el buscador (más rápido, para probar)
   python py/correr.py --solo-tablero                   para editar: rehace el tablero sin descargar nada
 Salida: 0 si todo salió bien; 1 si falló un paso; 2 si los controles no dejaron publicar.
