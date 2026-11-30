@@ -196,6 +196,8 @@ details.metod[open] > summary{margin-bottom:6px;}/* ---------- buscador de contr
 .bflag{display:inline-block; font-family:var(--mono); font-size:12px; padding:1px 6px; border-radius:99px; margin-top:4px; background:var(--surface-2); color:var(--ink-2);}
 .bfoot{display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between;}
 .bfuera{font-size:12.5px; color:var(--accent);}
+#bFueraS1 .bfuera{display:block; margin-top:4px;}
+#bFuera:not([hidden]){display:block;}
 .bvacio{padding:18px 4px; color:var(--ink-2);}
 #bT .bsoc{display:block; font-size:12px; color:var(--ink-3); margin-top:3px; line-height:1.35;}
 .bfecha{display:flex; gap:4px;}
@@ -542,6 +544,7 @@ h2{font-size:clamp(22px,2.6vw,28px); font-weight:600; line-height:1.15; letter-s
   .bnota{grid-template-columns:minmax(0,7fr) minmax(0,5fr);}
   .bnota p.b-lead{margin:0; grid-column:1 / -1;}
   .bnota p.b-cob{padding-left:20px; border-left:2px solid var(--accent);}
+  .bnota p.b-cob:last-child{grid-column:1 / -1;}
 }
 .bnota p.b-lead{font-family:var(--serif); font-size:clamp(19px,2vw,22px); line-height:1.3; color:var(--ink); margin:2px 0 6px;}
 .bnota p.b-ej{font-size:15px; color:var(--ink-2); margin:0 0 10px;}
@@ -605,6 +608,7 @@ h2{font-size:clamp(22px,2.6vw,28px); font-weight:600; line-height:1.15; letter-s
     <nav class="pager" id="bPag" aria-label="Páginas de los resultados de la búsqueda"></nav>
     <div class="bfoot">
       <a id="bFuera" class="bfuera" target="_blank" rel="noopener" hidden></a>
+      <span id="bFueraS1"></span>
     </div>
   </div>
 </section>
@@ -782,6 +786,7 @@ h2{font-size:clamp(22px,2.6vw,28px); font-weight:600; line-height:1.15; letter-s
     <li><strong>Qué queda por fuera.</strong> 426.055 registros de SECOP II sin fecha de firma, casi todos borradores, cancelados o en aprobación: procesos que nunca se convirtieron en contratos.</li>
     <li><strong>El mes en curso está incompleto.</strong> <span id="mesCurso"></span> todavía recibe registros y no debe compararse con meses cerrados.</li>
     <li><strong>Octubre de 2026 se sumó aparte.</strong> A mediados de octubre de 2026, la base de contratos de SECOP II en datos abiertos dejó de mostrar unos 130.000 contratos firmados entre diciembre de 2023 y 2026, que siguen en la plataforma y en el SECOP Integrado. Para no perderlos, las cifras hasta el 30 de septiembre de 2026 son las que se descargaron ese día, y a ellas se sumaron los contratos firmados desde el 1 de octubre. En las series mes a mes se agregaron los meses nuevos tal como aparecen hoy. En las tablas por entidad, contratista y departamento, lo nuevo se calculó como la diferencia entre dos descargas hechas el mismo día, una con corte al 30 de septiembre y otra hasta la fecha de actualización, y esa diferencia se sumó a las cifras aprobadas. El buscador recupera del SECOP Integrado los contratos de COP 50 millones o más que faltan en la base de SECOP II y los marca.</li>
+    <li><strong>Qué contratos tiene el buscador.</strong> Las gráficas y las tablas cuentan todos los contratos. El buscador trae cargados solo los de SECOP II de COP 50 millones o más, que suman cerca de nueve de cada diez pesos de SECOP II: cargarlos todos haría la página demasiado pesada. Los de SECOP II de menor valor y los de SECOP I (del SECOP Integrado hasta 2023 y de la base oficial de SECOP I desde 2024, como en el resto del tablero) se consultan en línea en datos.gov.co al buscar. Los valores de SECOP I no se cotejaron con sus procesos, así que en el buscador se muestran marcados y no se suman al total.</li>
     <li><strong>Las cifras cambian hacia atrás.</strong> Las entidades corrigen y borran registros de meses ya cerrados, así que los totales pueden moverse un poco de un día a otro.</li>
   </ul>
 
@@ -798,7 +803,8 @@ h2{font-size:clamp(22px,2.6vw,28px); font-weight:600; line-height:1.15; letter-s
   <ul>
     <li><strong>Cómo se asigna el orden.</strong> SECOP II indica en cada contrato si la entidad es territorial, nacional o una corporación autónoma regional (CAR). SECOP I solo distingue entre nacional y territorial, y clasifica a las CAR como nacionales; aquí se separan por el nombre de la entidad («Autónoma Regional» o corporación «de Desarrollo Sostenible»), una regla que en SECOP I solo atrapa CAR reales. En la tabla de entidades, el orden es el de la institución: el que publica SECOP II o, si solo contrata por SECOP I, el que resulta de esa regla. La tabla de contratistas no se filtra por orden.</li>
     <li><strong>Un NIT, muchas unidades.</strong> Una misma entidad puede contratar a través de varias unidades con un solo NIT: el SENA aparece con 87, Bogotá con 40 y el ICBF con 34. Por eso la tabla de entidades tiene dos niveles. Solo 40 de 744 NIT agrupan más de una unidad.</li>
-    <li><strong>Los nombres se limpiaron, sin fusionar entidades.</strong> Los nombres llegan con signos sobrantes (<code>**</code>, <code>//</code>, <code>- OFICIAL</code>, puntos sueltos); se corrigieron 203. Al compararlos sin mayúsculas, tildes ni puntuación no apareció ninguna entidad partida en dos entre 2.226 nombres. Los números al final del nombre se respetaron, porque identifican: <code>CACOM-3</code> y <code>CACOM-4</code> son comandos aéreos distintos, igual que los batallones 22, 26 y 27.</li>
+    <li><strong>Los nombres se limpiaron, sin fusionar entidades.</strong> Los nombres llegan con signos sobrantes (<code>**</code>, <code>//</code>, <code>- OFICIAL</code>, puntos sueltos); se corrigieron 203. Algunas unidades aparecían dos veces porque el SECOP escribió su nombre una vez con coma y otra con punto y coma (el IDEAM, el Ministerio de las Culturas, Indervalle y otras siete): se unieron, solo si estaban en el mismo departamento. Los números al final del nombre se respetaron, porque identifican: <code>CACOM-3</code> y <code>CACOM-4</code> son comandos aéreos distintos, igual que los batallones 22, 26 y 27. Cuando dos entidades distintas quedarían con el mismo nombre, se distinguen por su nombre completo, su departamento o su NIT.</li>
+    <li><strong>Se corrigió el orden y el departamento mal registrados.</strong> Cada entidad dice en el SECOP si es nacional, territorial o corporación autónoma regional, y en qué departamento está, y algunas lo registran mal: corporaciones autónomas regionales como la CVC o Cortolima figuraban como nacionales, y alcaldías y hospitales municipales también. Se corrigieron por su nombre y por su naturaleza jurídica. A las entidades sin departamento en SECOP II, como la Gobernación del Chocó, se les asignó el que registran en el SECOP Integrado. Estas correcciones cambian las tablas de entidades; los gráficos por orden y por departamento usan lo que reporta el SECOP.</li>
     <li><strong>El dígito de verificación del NIT no es uniforme.</strong> 13 entidades publican su NIT unas veces con ese dígito y otras sin él (<code>899999034</code> y <code>8999990341</code>). Solo esos 13 casos comprobados se unificaron; los otros 99 NIT de diez dígitos se dejaron como estaban, porque no tienen un equivalente de nueve.</li>
     <li><strong>SECOP I registra alcaldías con el NIT de otro municipio.</strong> En las dos bases de SECOP I, la Alcaldía de Ricaurte (Nariño) aparece con el NIT de El Retiro (Antioquia) y la de Samaná (Caldas) con el de Samacá (Boyacá), entre otras. Como la tabla de entidades agrupa por NIT, esos municipios salían sumados. Una entidad territorial no puede estar en dos departamentos, así que cuando una fila de SECOP I trae el NIT de una entidad territorial de otro departamento, y el nombre lo confirma, se separa. Así, 41 alcaldías volvieron a su municipio (la única entidad de su departamento con ese nombre en SECOP II) y otras 76 quedaron como filas propias, marcadas en la tabla. Son 236.439 contratos de SECOP I, el 4,8% de los que aparecen en la tabla. La regla no se aplica a entidades nacionales, que sí firman en todo el país con un mismo NIT. Los conteos por departamento no cambian, porque salen del departamento de cada contrato.</li>
     <li><strong>Gobernaciones y alcaldías sin NIT en SECOP I.</strong> Varias entidades registraron sus contratos de SECOP I con el NIT «NO DEFINIDO», con el dígito de verificación pegado o con un NIT mal digitado, y por eso aparecían en la tabla de entidades partidas en dos: la Gobernación del Atlántico, por ejemplo, salía con sus contratos de SECOP II en una fila y con los de SECOP I en otra. Desde octubre de 2026, cuando una de estas filas corresponde a una gobernación o a la alcaldía de un municipio, y en su departamento hay una sola institución de SECOP II que coincide, sus contratos de SECOP I se suman a ella. Para las demás (secretarías, institutos, hospitales) se compara el nombre con los de las unidades de SECOP II del mismo departamento: todas sus palabras deben aparecer en el nombre de la unidad, un hospital solo se une a un hospital y debe haber una sola institución candidata. Unas pocas instituciones que en SECOP I no traen la sigla con la que aparecen en SECOP II (IDRD, IDARTES) o que usan un NIT distinto en cada sistema (Pascual Bravo) se unen con una tabla explícita. Así se unieron 131 entidades con 533.469 contratos de SECOP I: entre ellas las gobernaciones del Atlántico, Cauca, Chocó, La Guajira, Magdalena, Meta, San Andrés y Sucre; las alcaldías de Barranquilla, Pereira, Pasto, Bello, Envigado, Palmira, Itagüí, Neiva y Buenaventura, y las secretarías de Bogotá —Integración Social, Educación, Ambiente, Hacienda, Planeación, Hábitat, Desarrollo Económico y la Secretaría General—, que en 2016-2019 publicaron sus contratos sin NIT y ahora suman a la Alcaldía Mayor. Cada unión se revisó a mano. Los totales del país y de cada departamento no cambian.</li>
@@ -943,7 +949,7 @@ var ORDEN_NOM=['Territorial','Nacional','Corporación Autónoma'];
 // completo de su unidad principal. Solo cambia lo que se ve, no cómo se agrupa.
 function sinTilde(s){ return String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase(); }
 var ETQ_GENERICA=/^(MUNICIPIO|ALCALDIA|ALCALDIA MUNICIPIO|ALCALDIA MUNICIPAL|GOBERNACION|UNIDAD|MINISTERIO|POLICIA|DEPARTAMENTO)$|( DE| DEL| DE LA| DE EL| DE SAN)$/;
-var nomCache={};
+var nomCache=null;
 // Nombres para mostrar: los que vienen todo en mayúsculas pasan a mayúscula inicial, conservando las siglas
 var SIGLAS=/^(SENA|ICBF|DANE|INVIAS|INPEC|DIAN|UNGRD|ICETEX|IDU|IDRD|ETB|EPM|UAESP|ANI|ESAP|IGAC|IDEAM|SIC|USPEC|UNP|UARIV|DPS|FONTUR|FINDETER|FONADE|IDARTES|EAAB|EMCALI|ESE|E\.S\.E\.?|IPS|EPS|ESP|E\.S\.P\.?|SAS|S\.A\.S\.?|S\.A\.?|SA|LTDA\.?|BIC|ZOMAC|CAR|ITM|UT|U\.T\.?|D\.C\.?|DC|NIT|II|III|IV|VI|VII|VIII|IX|XI|XII)$/;
 var MINUS={DE:1,DEL:1,LA:1,LAS:1,LOS:1,EL:1,Y:1,E:1,EN:1,PARA:1,POR:1,CON:1,A:1,AL:1,O:1,U:1};
@@ -963,11 +969,58 @@ function nomVisible(n){
   }).join('');
 }
 function nombreInst(ix){
-  if(nomCache[ix]!==undefined) return nomCache[ix];
+  // Se calculan todos de una vez para encontrar los que se repiten: dos entidades distintas no pueden verse
+  // con el mismo nombre («Valle del Cauca», «Hospital San Rafael»). A esas se les agrega el departamento y,
+  // si aún coinciden, el NIT.
+  if(nomCache===null){
+    nomCache=D.inst.map(function(_,i){ return nombreBase(i); });
+    var grupos={};
+    nomCache.forEach(function(n,i){ var k=sinTilde(n).replace(/[^A-Z0-9]/g,''); (grupos[k]=grupos[k]||[]).push(i); });
+    var repetidos=function(ixs, paso){
+      var g={}; ixs.forEach(function(i){ var k2=sinTilde(nomCache[i]).replace(/[^A-Z0-9]/g,''); (g[k2]=g[k2]||[]).push(i); });
+      Object.keys(g).forEach(function(k2){ if(g[k2].length>1) g[k2].forEach(paso); });
+    };
+    Object.keys(grupos).forEach(function(k){
+      var ixs=grupos[k]; if(ixs.length<2) return;
+      // 1) el nombre completo con que la entidad se registró
+      repetidos(ixs, function(i){ var c=nombreCompleto(i); if(c) nomCache[i]=c; });
+      // 2) el departamento
+      repetidos(ixs, function(i){ var e=D.inst[i], dp=(e[2]>=0 && D.deptos[e[2]]) ? nomDepto(D.deptos[e[2]]) : '';
+        if(dp && sinTilde(nomCache[i]).indexOf(sinTilde(dp))<0) nomCache[i]+=' ('+dp+')'; });
+      // 3) el NIT
+      repetidos(ixs, function(i){ if(!/^sn:/.test(D.inst[i][3])) nomCache[i]+=' · NIT '+fmtId(D.inst[i][3]); });
+    });
+  }
+  return nomCache[ix];
+}
+// nombre completo de la entidad: su primer nombre en SECOP II o, si solo está en SECOP I, sin el prefijo del departamento
+function nombreCompleto(ix){
+  var vs=D.inst[ix][6]||[], i, n=null;
+  for(i=0;i<vs.length && !n;i++) if(!/^[^-]+ - /.test(vs[i])) n=vs[i];
+  if(!n && vs.length) n=vs[0];
+  return n ? nomVisible(sinPrefijoDepto(n.replace(/CORPORACI[OÓ]N AUT[OÓ]NOMA REGIONAL/i,'CAR'))) : '';
+}
+function nombreBase(ix){
   var e=D.inst[ix], et=e[0], U=sinTilde(et), vs=e[6]||[], pick=null, i;
+  // una etiqueta automática que es solo un lugar («SOACHA», «TOLIMA») dice muy poco: se usa el nombre completo.
+  // Las siglas («SENA», «ICBF») se quedan como están.
+  if(e[5]>=1 && e[5]<=3 && U.split(/\s+/).length<=2 && !ETQ_GENERICA.test(U) && vs.length){
+    var esLugar=!!deptosN()[U];
+    for(i=0;i<vs.length && !esLugar;i++){ var sv=sinTilde(vs[i]); esLugar=sv.indexOf(' DE '+U)>=0 || new RegExp('- '+U.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$').test(sv); }
+    if(esLugar) return nombreCompleto(ix);
+  }
   var lugar=new RegExp('(MUNICIPIO|ALCALDIA|GOBERNACION|DEPARTAMENTO|DISTRITO)( MUNICIPAL)?( DEL?| DE LA)? '+U.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'( |$)');
   var generica=ETQ_GENERICA.test(U);
   if(!generica) for(i=0;i<vs.length;i++) if(lugar.test(sinTilde(vs[i]))){ generica=true; break; }
+  // etiqueta que quedó en el nombre del departamento (la entidad no tenía un nombre común entre sus variantes):
+  // se muestra su nombre de SECOP II o, si solo está en SECOP I, el nombre sin el prefijo «DEPARTAMENTO - »
+  // Las que agrupan muchas unidades con un solo NIT (el Distrito de Bogotá y sus 40 secretarías) se quedan con el lugar.
+  if(e[5]===4 && vs.length && (e[4]||0)<10){
+    var c=nombreCompleto(ix);
+    // siglas o nombres cortos («IDS», «Gobierno Departamental»): se agrega el departamento, que era la etiqueta
+    if(sinTilde(c).indexOf(U)<0 && (c.split(/\s+/).length<=3 || /DEPARTAMENTAL|GOBERNACI/.test(sinTilde(c)))) c+=' ('+nomDepto(et)+')';
+    return c;
+  }
   if(generica){
     // se prefiere un nombre de SECOP II (sin el prefijo "DEPTO - " de SECOP I) que contenga la etiqueta
     for(i=0;i<vs.length && !pick;i++) if(!/^[^-]+ - /.test(vs[i]) && sinTilde(vs[i]).indexOf(U)>=0) pick=vs[i];
@@ -978,8 +1031,17 @@ function nombreInst(ix){
   // se corta la subunidad ("... - SECRETARIA DE SALUD"): el NIT es la institución entera
   var m=n.search(/\s[-–]\s?/); if(pick && m>=12) n=n.slice(0,m);
   n=n.replace(/CORPORACI[OÓ]N AUT[OÓ]NOMA REGIONAL/i,'CAR');
-  n=nomVisible(n);
-  nomCache[ix]=n; return n;
+  return nomVisible(sinPrefijoDepto(n));
+}
+// SECOP I escribe «ANTIOQUIA - E.S.E. HOSPITAL ...»: el departamento ya va en su columna, así que se quita del nombre
+var DEPTOS_N=null;
+function deptosN(){
+  if(!DEPTOS_N){ DEPTOS_N={'BOGOTA D.C.':1,'BOGOTA D.C':1,'BOGOTA':1}; D.deptos.forEach(function(x){ DEPTOS_N[sinTilde(x)]=1; }); }
+  return DEPTOS_N;
+}
+function sinPrefijoDepto(n){
+  var m=/^([^-]+?)\s+-\s+(.{6,})$/.exec(n);
+  return (m && deptosN()[sinTilde(m[1])]) ? m[2] : n;
 }
 var iPS = D.tipos.indexOf('Prestación de servicios');
 
@@ -2862,8 +2924,9 @@ new MutationObserver(draw).observe(document.documentElement,{attributes:true,att
 // Fila: [entidad, contratista, firma AAAAMMDD, valor, tipo, orden, objeto, enlace, marca, id del contrato, número de la entidad]
 //   enlace: número del aviso (CO1.NTC.<n>) o URL completa · marca: 0 normal, 1 recuperado del SECOP Integrado,
 //   2 cifra descartada por error, 3 cifra por revisar, 4 consultado en línea en datos.gov.co.
-// Los contratos de menos de COP 50 millones no caben en los archivos: se consultan en línea a datos.gov.co
-// cuando la página lo permite (en el sitio propio sí; dentro de Claude no) y, si no, se ofrece el enlace de descarga.
+// Los contratos de menos de COP 50 millones no caben en los archivos, y SECOP I tampoco está en ellos: se consultan
+// en línea a datos.gov.co cuando la página lo permite (en el sitio propio sí; dentro de Claude no) y, si no, se ofrece
+// el enlace de descarga. marca 5: SECOP I consultado en línea (valor sin cotejar; no se suma al total).
 var $ = function(id){ return document.getElementById(id); };
 var INDICE = null, META = null, CARGA = {}, OBJ = {}, RES = [], PAGINA = 0, PAG = 10, ULTIMA = '';
 var ENTN = [], PROVN = [], PDOC = [], ENIT = [];
@@ -3119,6 +3182,101 @@ function enLinea(f, y0, m0, y1, m1, ord, vmin, sort){
     return {filas:filas, n:filas.length, v:filas.reduce(function(s, y){ return s + y[3]; }, 0), parcial: r[0].length >= MAX_LINEA};
   });
 }
+// ---------- SECOP I en línea: el SECOP Integrado hasta 2023 y la base oficial de SECOP I desde 2024, como en el tablero ----------
+// De cualquier valor y solo cuando hay algo escrito. Los valores de SECOP I no se cotejaron con sus procesos:
+// se muestran marcados y no se suman al total.
+var S1 = [
+  {api:'https://www.datos.gov.co/resource/rpmr-utcd', hasta:20231231, base:"origen='SECOPI'", id:'numero_del_contrato', num:'numero_del_contrato',
+   ent:'nombre_de_la_entidad', nit:'nit_de_la_entidad', prov:'nom_raz_social_contratista', doc:'documento_proveedor',
+   valor:'valor_contrato', obj:'objeto_a_contratar', ref:'numero_de_proceso', url:'url_contrato'},
+  {api:'https://www.datos.gov.co/resource/f789-7hwg', desde:20240101, base:'', id:'uid', num:'numero_de_constancia',
+   ent:'nombre_entidad', nit:'nit_de_la_entidad', prov:'nom_razon_social_contratista', doc:'identificacion_del_contratista',
+   valor:'cuantia_contrato', obj:'detalle_del_objeto_a_contratar', ref:'numero_de_contrato', url:'ruta_proceso_en_secop_i'}
+];
+function esCAR(n){ n = norm(n); return n.indexOf('AUTONOMA REGIONAL') >= 0 || (n.indexOf('CORPORACI') >= 0 && n.indexOf('DESARROLLO SOSTENIBLE') >= 0); }
+function rangoS1(s, y0, m0, y1, m1){
+  var a = y0*10000 + m0*100 + 1, b = y1*10000 + m1*100 + new Date(y1, m1, 0).getDate();
+  if ((s.hasta && a > s.hasta) || (s.desde && b < s.desde)) return null;
+  if (s.hasta && b > s.hasta) b = s.hasta;
+  if (s.desde && a < s.desde) a = s.desde;
+  function iso(n){ n = String(n); return n.slice(0,4) + '-' + n.slice(4,6) + '-' + n.slice(6,8); }
+  return "fecha_de_firma_del_contrato between '" + iso(a) + "T00:00:00' and '" + iso(b) + "T23:59:59'";
+}
+// en SECOP I el NIT de la entidad viene con o sin puntos y con o sin dígito de verificación
+function nitS1(campo, d){
+  var p = d.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return '(' + campo + ' in (' + sq(d) + ',' + sq(p) + ') or starts_with(' + campo + ',' + sq(d + '-') + ') or starts_with(' + campo + ',' + sq(p + '-') + '))';
+}
+function condicionesS1(s, f, y0, m0, y1, m1, ord, vmin){
+  var r = rangoS1(s, y0, m0, y1, m1); if (!r) return null;
+  var w = [r];
+  if (s.base) w.push(s.base);
+  if (vmin > 0) w.push(s.valor + ' >= ' + vmin);
+  // las corporaciones autónomas figuran como territoriales: se separan aquí después, por el nombre
+  if (ord === '0' || ord === '1') w.push('nivel_entidad = ' + sq(ord === '0' ? 'TERRITORIAL' : 'NACIONAL'));
+  [f.d, f.n].filter(Boolean).forEach(function(d){ w.push('(' + s.doc + ' = ' + sq(d) + ' or ' + nitS1(s.nit, d) + ')'); });
+  return w.join(' and ');
+}
+function deApiS1(s, x){
+  var fs = String(x.fecha_de_firma_del_contrato||''), u = x[s.url], num = String(x[s.num]||'');
+  u = String((u && u.url) || u || '');
+  if (!/^https?:\/\//i.test(u)) u = num ? 'https://www.contratos.gov.co/consultas/detalleProceso.do?numConstancia=' + encodeURIComponent(num.split('-').slice(0,3).join('-')) : '';
+  var obj = String(x[s.obj]||'').replace(/\s+/g,' ').trim(); if (obj.length > 170) obj = obj.slice(0,167).trim() + '…';
+  var doc = String(x[s.doc]||''); if (/^(No Definido|No Aplica|Sin Descripcion|0)$/i.test(doc)) doc = '';
+  var ref = String(x[s.ref]||''); if (/^(No Definido|Sin Descripcion)$/i.test(ref)) ref = '';
+  var ent = String(x[s.ent]||'');
+  return [ent, [String(x[s.prov]||''), doc], +fs.slice(0,10).replace(/-/g,''), +x[s.valor] || 0,
+          String(x.tipo_de_contrato||'No Definido'), esCAR(ent) ? 2 : ordIdx(x.nivel_entidad), obj, u, 5, num, ref];
+}
+function enLineaS1(f, y0, m0, y1, m1, ord, vmin, sort){
+  // en SECOP I todas las entidades tienen nivel: el filtro «No Definido» no trae nada de allí
+  if (ord === '3') return Promise.resolve({filas:[], n:0, parcial:false, mas:false});
+  var q = palabras(f), L = palabrasDe(f.libre), te = toks(f.e), tk = toks(f.k), to = toks(f.o);
+  var revisar = !!(f.c || f.e || f.k || f.o || L.exc.length || L.frases.length || ord === '0' || ord === '2');
+  function cumple(r){
+    var en = norm(r[0]), pn = norm(r[1][0]) + ' ' + digitos(r[1][1]), ob = norm(r[6]), j;
+    if (ord !== '' && r[5] !== +ord) return false;
+    if (f.c && !contrato(r, f.c)) return false;
+    for (j=0;j<L.exc.length;j++) if (en.indexOf(L.exc[j]) >= 0 || pn.indexOf(L.exc[j]) >= 0 || ob.indexOf(L.exc[j]) >= 0) return false;
+    for (j=0;j<L.frases.length;j++) if (en.indexOf(L.frases[j]) < 0 && pn.indexOf(L.frases[j]) < 0 && ob.indexOf(L.frases[j]) < 0) return false;
+    for (j=0;j<te.length;j++) if (en.indexOf(te[j]) < 0) return false;
+    for (j=0;j<tk.length;j++) if (pn.indexOf(tk[j]) < 0) return false;
+    for (j=0;j<to.length;j++) if (ob.indexOf(to[j]) < 0) return false;
+    return true;
+  }
+  var consultas = S1.map(function(s){
+    var w = condicionesS1(s, f, y0, m0, y1, m1, ord, vmin); if (!w) return null;
+    var sel = [s.id, s.num, s.ent, s.nit, 'nivel_entidad', s.prov, s.doc, 'fecha_de_firma_del_contrato', s.valor, 'tipo_de_contrato', s.obj, s.ref, s.url]
+      .filter(function(c, i, a){ return a.indexOf(c) === i; }).join(',');
+    return Promise.all([
+      pedir(s.api + '.json?' + url({select:sel, where:w, q:q, order:(sort === 'f' ? 'fecha_de_firma_del_contrato' : s.valor) + ' DESC', limit:String(MAX_LINEA)})),
+      revisar ? Promise.resolve(null) : pedir(s.api + '.json?' + url({select:'count(distinct ' + s.id + ') as n', where:w, q:q}))
+    ]).then(function(r){
+      var vistos = {}, filas = [];
+      r[0].forEach(function(x){
+        // el SECOP Integrado repite filas de un mismo contrato
+        var k = String(x[s.id]||''); if (k && vistos[k]) return; vistos[k] = 1;
+        var y = deApiS1(s, x); if (!revisar || cumple(y)) filas.push(y);
+      });
+      var tope = r[0].length >= MAX_LINEA, n = r[1] ? (+(r[1][0]||{}).n || 0) : filas.length;
+      return {filas:filas, n:n, parcial: !r[1] && tope, mas: n > filas.length};
+    });
+  }).filter(Boolean);
+  return Promise.all(consultas).then(function(rs){
+    return rs.reduce(function(a, b){ return {filas:a.filas.concat(b.filas), n:a.n + b.n, parcial:a.parcial || b.parcial, mas:a.mas || b.mas}; },
+                     {filas:[], n:0, parcial:false, mas:false});
+  });
+}
+// enlaces de descarga de SECOP I: uno por cada base que cubre el periodo
+function fueraS1(f, y0, m0, y1, m1, ord){
+  var c = $('bFueraS1'); c.innerHTML = '';
+  S1.forEach(function(s){
+    var w = condicionesS1(s, f, y0, m0, y1, m1, ord === '3' ? '' : ord, 0); if (!w) return;
+    var a = el('a', 'bfuera', 'Descargar de datos.gov.co los contratos de SECOP I ' + (s.hasta ? 'hasta 2023' : 'desde 2024') + ' que tienen esas palabras (CSV)');
+    a.href = s.api + '.csv?' + url({where:w, q:palabras(f), order:'fecha_de_firma_del_contrato DESC', limit:'50000'});
+    a.target = '_blank'; a.rel = 'noopener'; c.appendChild(a);
+  });
+}
 var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 function llenarAnios(m){
   var d=$('bDesde'), h=$('bHasta'), dm=$('bDesdeMes'), hm=$('bHastaMes');
@@ -3143,7 +3301,7 @@ function buscar(){
   var f = interpretar(q), hayCriterio = !!(f.libre || f.usados.length);
   var firma = [q,y0,m0,y1,m1,ord,vSel,sort].join('|'); ULTIMA = firma;
   $('bMeta').textContent = 'Buscando…' + (META ? '' : ' La primera búsqueda puede tardar unos segundos.');
-  $('bT').tBodies[0].innerHTML=''; $('bTabla').hidden=true; $('bPag').innerHTML=''; $('bFuera').hidden=true;
+  $('bT').tBodies[0].innerHTML=''; $('bTabla').hidden=true; $('bPag').innerHTML=''; $('bFuera').hidden=true; $('bFueraS1').innerHTML='';
   meta().then(function(m){
     if (firma !== ULTIMA) return;
     // por cédula, NIT o contratista se baja solo lo de esa persona o empresa, así que se muestran contratos de cualquier valor
@@ -3163,6 +3321,7 @@ function buscar(){
     anios.forEach(function(a){ a.ks.forEach(archivo); });
     var linea = vmin < TOPE_LINEA && hayCriterio
       ? enLinea(f, y0, m0, y1, m1, ord, vmin, sort)['catch'](function(){ return null; }) : Promise.resolve(undefined);
+    var linea1 = hayCriterio ? enLineaS1(f, y0, m0, y1, m1, ord, vmin, sort)['catch'](function(){ return null; }) : Promise.resolve(undefined);
     var lotes = [], res = [], PUNT = new Map(), ok = filtro(f);
     function recorre(rows, obj, fn){
       for (var k=0; k<rows.length; k++){
@@ -3202,17 +3361,21 @@ function buscar(){
         amplia = true; var fa = filtro(f, nPal >= 4 ? nPal - 2 : nPal - 1);
         lotes.forEach(function(l){ recorre(l[0], l[1], fa); });
       }
-      return linea.then(function(enl){
+      return Promise.all([linea, linea1]).then(function(rr){
+        var enl = rr[0], s1 = rr[1];
         if (firma !== ULTIMA) return;
-        var nLoc = res.length, suma=0, err=0;
+        var nLoc = res.length, suma=0, err=0, n1 = s1 ? s1.n : 0;
         res.forEach(function(x){ if (x[8]===2) err++; else suma+=x[3]; });
         if (enl) res = res.concat(enl.filas);
+        if (s1) res = res.concat(s1.filas);
         RES = ordena(res); $('bTabla').hidden = !res.length;
         var total = nLoc + (enl ? enl.n : 0), sumaT = suma + (enl ? enl.v : 0);
         var mt=$('bMeta'); mt.innerHTML='';
         var d = describir(f); if (d) mt.appendChild(el('span', 'bint', 'Buscando: ' + d));
-        if (!total && al.todos && (f.d || f.n) && !f.libre && !f.e && !f.k && !f.o && !f.c){
-          mt.appendChild(document.createTextNode('Este documento no aparece en ningún contrato ' + (enl === null ? 'de COP 50 millones o más ' : '') + 'del SECOP II firmado ' + periodo(y0, m0, y1, m1, m) + (ord !== '' ? ' con entidades de nivel ' + m.ord[+ord].toLowerCase() : '') + '.'));
+        if (!total && !n1 && al.todos && (f.d || f.n) && !f.libre && !f.e && !f.k && !f.o && !f.c){
+          mt.appendChild(document.createTextNode('Este documento no aparece en ningún contrato ' + (enl === null ? 'de COP 50 millones o más ' : '') + 'del SECOP II' + (s1 ? ' ni del SECOP I' : '') + ' firmado ' + periodo(y0, m0, y1, m1, m) + (ord !== '' ? ' con entidades de nivel ' + m.ord[+ord].toLowerCase() : '') + '.'));
+        } else if (!total && n1){
+          mt.appendChild(document.createTextNode('Ningún contrato de SECOP II' + (vmin > 0 ? ' de ' + fmtV(vmin) + ' o más' : '') + ' coincide ' + periodo(y0, m0, y1, m1, m) + '.'));
         } else if (!total){
           mt.appendChild(document.createTextNode('No hay contratos' + (vmin > 0 ? ' de ' + fmtV(vmin) + ' o más' : '') + ' que coincidan' + (q && !d ? ' con «'+q+'»' : '') + ' ' + periodo(y0, m0, y1, m1, m) + '.'));
         } else {
@@ -3223,23 +3386,32 @@ function buscar(){
           mt.appendChild(document.createTextNode(' ' + periodo(y0, m0, y1, m1, m) + (err ? ' (sin contar '+err+' con cifras descartadas por error)' : '') + '.'));
           if (al.todos && vSel > 0) mt.appendChild(el('span', 'bint', 'Como buscas una persona, una empresa o un número de documento, salen sus contratos de cualquier valor, sin importar el «Valor mínimo».'));
         }
-        if (vmin < TOPE_LINEA){
+        if (!hayCriterio) mt.appendChild(el('span', 'bint', 'Para ver también los contratos de SECOP I' + (vmin < TOPE_LINEA ? ' y los de menos de COP 50 millones' : '') + ', escribe qué buscar.'));
+        if (vmin < TOPE_LINEA && hayCriterio){
           var nota;
-          if (!hayCriterio) nota = 'Para ver también los contratos de menos de COP 50 millones, escribe qué buscar.';
-          else if (enl === null) nota = 'Aquí no se pueden consultar los contratos de menos de COP 50 millones. Descárgalos de datos.gov.co con el enlace de abajo.';
+          if (enl === null) nota = 'Aquí no se pueden consultar los contratos de menos de COP 50 millones. Descárgalos de datos.gov.co con el enlace de abajo.';
           else if (enl) nota = enl.n ? fmtN(enl.n) + (enl.n === 1 ? ' es de menos de COP 50 millones y viene' : ' son de menos de COP 50 millones y vienen') + ' de una consulta en línea a datos.gov.co' + (enl.parcial ? '; se revisaron los primeros ' + fmtN(MAX_LINEA) + ' resultados y puede haber más: precisa la búsqueda o usa el enlace de descarga.' : enl.n > enl.filas.length ? '; en la tabla están los ' + fmtN(enl.filas.length) + ' ' + (sort==='f' ? 'más recientes' : 'de mayor valor') + ' de ese grupo.' : '.') : 'Ninguno de menos de COP 50 millones coincide.';
           if (nota) mt.appendChild(el('span', 'bint', nota));
         }
-        if (!total) salidas(m, f, vmin, al, y0, m0, y1, m1);
+        if (hayCriterio){
+          var nota1 = s1 === null ? 'Aquí no se pueden consultar los contratos de SECOP I. Descárgalos de datos.gov.co con el enlace de abajo.'
+            : !n1 ? 'Ninguno de SECOP I coincide.'
+            : fmtN(n1) + (n1 === 1 ? ' contrato es de SECOP I y viene' : ' contratos son de SECOP I y vienen') + ' de una consulta en línea a datos.gov.co. Sus valores no se cotejaron con los procesos, así que no se suman al total'
+              + (s1.parcial ? '; se revisaron los primeros ' + fmtN(MAX_LINEA) + ' de cada base y puede haber más: precisa la búsqueda o usa el enlace de descarga.'
+                 : s1.mas ? '; en la tabla están los ' + fmtN(s1.filas.length) + ' ' + (sort==='f' ? 'más recientes' : 'de mayor valor') + '.' : '.');
+          mt.appendChild(el('span', 'bint', nota1));
+        }
+        if (!total && !n1) salidas(m, f, vmin, al, y0, m0, y1, m1);
         pagina(m);
         // medición de uso: solo el tipo de búsqueda y los filtros, nunca el texto escrito
         if (window.medirBusqueda) window.medirBusqueda(q, {resultados:total, periodo:y0+'-'+y1, orden:ord===''?'Todos':m.ord[+ord], valor_minimo:vmin,
-          atajos: f.usados.map(function(k){ return NOMBRES[k]; }).join(', '), en_linea: enl ? 'sí' : (enl === null ? 'bloqueada' : 'no')});
+          atajos: f.usados.map(function(k){ return NOMBRES[k]; }).join(', '), en_linea: enl ? 'sí' : (enl === null ? 'bloqueada' : 'no'), secop1: s1 ? 'sí' : (s1 === null ? 'bloqueada' : 'no')});
         var fuera=$('bFuera');
         if (hayCriterio){
           fuera.href = API + '.csv?' + url({where: condiciones(f, y0, m0, y1, m1, ord, 0, false), q: palabras(f), order:'fecha_de_firma DESC', limit:'50000'});
-          fuera.textContent = 'Descargar de datos.gov.co los contratos de cualquier valor que tienen esas palabras (CSV)';
+          fuera.textContent = 'Descargar de datos.gov.co los contratos de SECOP II de cualquier valor que tienen esas palabras (CSV)';
           fuera.hidden = false;
+          fueraS1(f, y0, m0, y1, m1, ord);
         }
       });
     }
@@ -3290,6 +3462,7 @@ function pagina(m){
     if (r[8]===1) to.appendChild(el('span','bflag','Recuperado del SECOP Integrado'));
     if (r[8]===2) to.appendChild(el('span','bflag','Cifra descartada por error de registro'));
     if (r[8]===3) to.appendChild(el('span','bflag','Cifra por revisar'));
+    if (r[8]===5) to.appendChild(el('span','bflag','SECOP I · valor sin cotejar, no suma al total'));
     tr.appendChild(to);
     tr.appendChild(el('td','num','COP '+fmtN(r[3])));
     var tl=el('td','bl'), a=el('a',null,'Ver en SECOP'); a.href=enlace(r[7]); a.target='_blank'; a.rel='noopener';
@@ -3348,7 +3521,7 @@ $('bLimpiar').addEventListener('click', function(){
     $('bQ').value=''; $('bDesde').value=m.anios[0]; $('bHasta').value=m.anios[m.anios.length-1];
     $('bDesdeMes').value=1; $('bHastaMes').value=12; $('bOrden').value=''; $('bMin').value='1e8'; $('bSort').value='r';
     ULTIMA=''; RES=[]; PAGINA=0;
-    $('bT').tBodies[0].innerHTML=''; $('bTabla').hidden=true; $('bPag').innerHTML=''; $('bFuera').hidden=true; $('bMeta').textContent='';
+    $('bT').tBodies[0].innerHTML=''; $('bTabla').hidden=true; $('bPag').innerHTML=''; $('bFuera').hidden=true; $('bFueraS1').innerHTML=''; $('bMeta').textContent='';
     $('bQ').focus();
   });
 });
@@ -3359,13 +3532,15 @@ indice().then(function(m){
   // texto corto, en frases simples, con la cifra resaltada
   var n=$('bNote'); n.textContent='';
   n.appendChild(el('p', 'b-lead', 'Escribe un nombre, una cédula o NIT, un número de contrato o un tema.'));
+  n.appendChild(el('p', 'b-cob', 'Busca en SECOP II y en SECOP I. Los ' + fmtN(m.total) + ' contratos de SECOP II de COP 50 millones o más ya vienen en la página; los de menor valor y los de SECOP I se consultan en línea en datos.gov.co cuando escribes qué buscar.'));
   var ul=el('ul','bayuda');
   [['Un nombre o un tema', ': «Hospital San Juan», «alimentación escolar». Primero salen los que más se parecen. Si buscas una persona o empresa, también ves los consorcios de los que hace parte.'],
    ['Un número', ': una cédula o un NIT («93379766», «899.999.055-4») o el número de un contrato («399 de 2023»).'],
    ['Una frase exacta', ', entre comillas: «"aseo y cafetería"».'],
    ['Sin una palabra', ', con un guion antes: «vigilancia -privada».'],
    ['En un solo campo', ': empieza con «entidad», «contratista» u «objeto», o usa los botones de abajo.'],
-   ['Contratos de menor valor', ': en un tema, elige «COP 50 millones» o «Cualquier valor» en «Valor mínimo». Los de menos de COP 50 millones se consultan directamente en datos.gov.co; si la página no puede hacerlo, aparece un enlace para descargarlos. Al buscar la cédula, el NIT o el nombre de un contratista ya salen todos.']
+   ['Contratos de menor valor', ': en un tema, elige «COP 50 millones» o «Cualquier valor» en «Valor mínimo». Los de menos de COP 50 millones se consultan directamente en datos.gov.co; si la página no puede hacerlo, aparece un enlace para descargarlos. Al buscar la cédula, el NIT o el nombre de un contratista ya salen todos.'],
+   ['SECOP I', ': la plataforma anterior, que algunas entidades todavía usan. Sus contratos, de cualquier valor, se consultan en línea en datos.gov.co al escribir qué buscar. Sus valores no se cotejaron con los procesos: se muestran marcados y no se suman al total.']
   ].forEach(function(x){ var li=el('li'); li.appendChild(el('strong', null, x[0])); li.appendChild(document.createTextNode(x[1])); ul.appendChild(li); });
   $('bComo').appendChild(ul);  // estado inicial: solo el buscador; los contratos aparecen al buscar
 }).catch(function(){ $('bMeta').textContent = 'No se pudo cargar el buscador. Recarga la página.'; });

@@ -10,6 +10,7 @@ import csv
 import datetime as dt
 import gzip
 import hashlib
+import http.client
 import io
 import shutil
 import json
@@ -22,6 +23,7 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
@@ -110,7 +112,9 @@ def pedir_con_reintentos(url, intentos=5, espera=30, tiempo=1500, valida=None, a
                     cache_guarda(url, b)
                 return b
             ultimo = 'respuesta vacía o incompleta'
-        except (urllib.error.URLError, TimeoutError, OSError, EOFError) as e:
+        # IncompleteRead (http.client.HTTPException): datos.gov.co corta a veces la respuesta a la mitad;
+        # no es OSError, así que antes se escapaba sin reintentar (fallas del 27 y 28 de noviembre en GitHub)
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError, EOFError, zlib.error) as e:
             ultimo = str(e)
         if t < intentos:
             (aviso or log)(f'  reintento {t}: {ultimo}')

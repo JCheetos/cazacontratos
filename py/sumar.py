@@ -11,6 +11,7 @@
 import math
 
 from comun import DictCI, a_json, clave_cultura, escribir_texto, insertar_datos, leer_json, leer_texto, log, ruta
+import correcciones
 
 
 def sumar():
@@ -172,6 +173,8 @@ def sumar():
     out.pop('ult_anual_fecha', None)
     log(f"instituciones nuevas: {cuenta['inst']} · unidades nuevas: {cuenta['uni']}")
 
+    # orden, departamento y nombres mal registrados en el SECOP (ver py/correcciones.py y correcciones_entidades.csv)
+    correcciones.aplicar(out)
     txt = a_json(out)
     escribir_texto(d / 'datos_publicar.json', txt)
     html = leer_texto(d / 'dashboard.html')
