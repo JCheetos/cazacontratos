@@ -93,9 +93,10 @@ def consolidar_ent():
                 k = (r[0], r[1])
                 acc[k] = acc.get(k, 0) + int(r[2])
         with open(o / salida, 'w', encoding='utf-8', newline='') as h:
+            q = lambda v: '"' + str(v).replace('"', '""') + '"'
             h.write(f'"nit_de_la_entidad","{col}","ord","n"\n')
             for (nit, orr), n in acc.items():
-                h.write('"' + nit.replace('"', '""') + '","","' + orr + '","' + str(n) + '"\n')
+                h.write(','.join((q(nit), q(''), q(orr), q(n))) + '\n')
         log(f'{salida}: {len(acc)} pares NIT-orden')
 
 
