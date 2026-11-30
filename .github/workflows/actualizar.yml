@@ -69,21 +69,38 @@ jobs:
           python-version: '3.12'
 
       # Los controles fallan cerrados: sin la versión publicada no se publica. La única excepción automática es
-      # cuando GitHub no registra ninguna publicación exitosa del sitio (de verdad es la primera vez); si el sitio
-      # ya se publicó y hoy no responde, no se publica.
+      # cuando GitHub CONFIRMA que no registra ninguna publicación exitosa del sitio (de verdad es la primera vez);
+      # si la consulta a la API falla o devuelve vacío, no se sabe nada y NO se autoriza la excepción.
       - name: ¿Es la primera publicación?
         env:
           GH_TOKEN: ${{ github.token }}
           PRIMERA_A_MANO: ${{ inputs.primera_publicacion && 'true' || 'false' }}
         run: |
           if [ "$PRIMERA_A_MANO" = "true" ]; then echo "SECOP_PRIMERA=true" >> "$GITHUB_ENV"; echo "Primera publicación autorizada a mano"; exit 0; fi
+          set +e
+          urls=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=100" --jq '.[].statuses_url')
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ] || [ -z "$urls" ]; then
+            echo "::error::No se pudo comprobar si el sitio se publicó antes (la API de GitHub falló o devolvió vacío); no se autoriza la primera publicación. Si de verdad es la primera, correr el flujo a mano con el input primera_publicacion."
+            exit 1
+          fi
           publicado=no
-          for u in $(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=50" --jq '.[].statuses_url'); do
-            if gh api "$u" --jq '.[].state' | grep -qx success; then publicado=si; break; fi
-          done
+          while IFS= read -r u; do
+            [ -z "$u" ] && continue
+            set +e
+            estados=$(gh api "$u" --jq '.[].state')
+            rc=$?
+            set -e
+            if [ "$rc" -ne 0 ]; then
+              echo "::error::No se pudieron leer los estados del despliegue; no se autoriza la primera publicación."
+              exit 1
+            fi
+            if printf '%s\n' "$estados" | grep -qx success; then publicado=si; break; fi
+          done <<< "$urls"
           if [ "$publicado" = "no" ]; then
             echo "SECOP_PRIMERA=true" >> "$GITHUB_ENV"
-            echo "GitHub no registra ninguna publicación del sitio: se publica sin versión anterior con qué comparar."
+            echo "GitHub confirma que no registra ninguna publicación del sitio: se publica sin versión anterior con qué comparar."
           else
             echo "El sitio ya se publicó antes: los controles exigen compararse con la versión publicada."
           fi
