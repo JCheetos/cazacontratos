@@ -69,8 +69,11 @@ def s1_reemplazar():
          [[k.split('|', 1)[1], f"{k.split('|', 1)[0]}-01-01T00:00:00.000", dep[k]] for k in ordena(dep)]
     escribir_csv_curl(d / 's1_depto_anio.csv', ['departamento_entidad', 'a', 'n'], f5)
 
-    # control: los cinco archivos deben dar el mismo total por año
+    # control: los cinco archivos deben dar el mismo total por año (la columna de entidades queda
+    # fuera por su umbral de >300 contratos, que es de diseño). Si los desgloses no cuadran con el
+    # total mensual, los datos de SECOP I vinieron inconsistentes y no se construye nada.
     log('anio   mes     mes_tipo  anio_tipo  entidad   depto')
+    descuadres = []
     for y in range(2016, int(max(mes.claves() or ['2026'])[:4]) + 1):
         y = str(y)
         a = sum(int(r[1]) for r in f1 if str(r[0]).startswith(y))
@@ -79,6 +82,11 @@ def s1_reemplazar():
         e = sum(int(r[4]) for r in f4 if str(r[3]).startswith(y))
         g = sum(int(r[2]) for r in f5 if str(r[1]).startswith(y))
         log(f'{y}  {a:>9,} {b:>9,} {c:>9,} {e:>9,} {g:>9,}')
+        if len({a, b, c, g}) > 1:
+            descuadres.append(f'{y} (mes {a:,} / mes_tipo {b:,} / anio_tipo {c:,} / depto {g:,})')
+    if descuadres:
+        raise RuntimeError('SECOP1_FALLO: los desgloses no cuadran con el total mensual en ' +
+                           '; '.join(descuadres))
 
 
 def consolidar_ent():
